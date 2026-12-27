@@ -57,9 +57,7 @@ async function uploadToOpenAI(
   const payload = await response.json();
   if (!response.ok) {
     throw Object.assign(
-      new Error(
-        payload.error?.message ?? "Could not send PDF for extraction.",
-      ),
+      new Error(payload.error?.message ?? "Could not send PDF for extraction."),
       { code: payload.error?.code ?? `OPENAI_FILE_HTTP_${response.status}` },
     );
   }
