@@ -106,20 +106,31 @@ async function loadDocuments() {
     extract.addEventListener("click", async () => {
       extract.disabled = true;
       status("documents-status", "Reading both PDFs and extracting questions…");
-      const { data: extraction, error: extractionError } = await supabase.functions.invoke("extract-test", {
-        body: { documentId: doc.id },
-      });
+      const { data: extraction, error: extractionError } =
+        await supabase.functions.invoke("extract-test", {
+          body: { documentId: doc.id },
+        });
       extract.disabled = false;
       if (extractionError || extraction?.error) {
-        status("documents-status", "Extraction failed: " + (extractionError?.message || extraction.error), true);
+        status(
+          "documents-status",
+          "Extraction failed: " +
+            (extractionError?.message || extraction.error),
+          true,
+        );
         return;
       }
       $("review-document-id").value = doc.id;
       $("review-json").value = JSON.stringify(extraction.questions, null, 2);
-      $("review-count").textContent = extraction.questionCount + " questions extracted. All questions remain unapproved until you review them.";
+      $("review-count").textContent =
+        extraction.questionCount +
+        " questions extracted. All questions remain unapproved until you review them.";
       $("review-panel").classList.remove("hidden");
       $("review-panel").scrollIntoView({ behavior: "smooth", block: "start" });
-      status("documents-status", "Extraction saved. Review each question and answer before approval.");
+      status(
+        "documents-status",
+        "Extraction saved. Review each question and answer before approval.",
+      );
     });
     actions.append(extract);
     const remove = document.createElement("button");
@@ -228,23 +239,43 @@ $("save-review").addEventListener("click", async () => {
   let questions;
   try {
     questions = JSON.parse($("review-json").value);
-    if (!Array.isArray(questions)) throw new Error("Expected a JSON array of questions.");
+    if (!Array.isArray(questions)) {
+      throw new Error("Expected a JSON array of questions.");
+    }
     for (const question of questions) {
-      if (!question.question || !Array.isArray(question.options) || !question.options.length) {
+      if (
+        !question.question ||
+        !Array.isArray(question.options) ||
+        !question.options.length
+      ) {
         throw new Error("Each question needs question text and at least one option.");
       }
       question.approved = false;
-      if (!question.correct_answer || question.review_required) question.review_required = true;
+      if (!question.correct_answer || question.review_required) {
+        question.review_required = true;
+      }
     }
   } catch (error) {
-    return status("review-status", "Please correct the question data: " + error.message, true);
+    return status(
+      "review-status",
+      "Please correct the question data: " + error.message,
+      true,
+    );
   }
   const documentId = $("review-document-id").value;
-  const { error } = await supabase.from("test_extractions")
-    .update({ questions, extraction_status: "review_required", updated_at: new Date().toISOString() })
+  const { error } = await supabase
+    .from("test_extractions")
+    .update({
+      questions,
+      extraction_status: "review_required",
+      updated_at: new Date().toISOString(),
+    })
     .eq("document_id", documentId);
   if (error) return status("review-status", error.message, true);
-  status("review-status", "Your corrections are saved. Questions are still unapproved; approval controls will be added next.");
+  status(
+    "review-status",
+    "Your corrections are saved. Questions are still unapproved; approval controls will be added next.",
+  );
 });
 $("question-pdf").addEventListener("change", () => {
   const f = $("question-pdf").files[0];
