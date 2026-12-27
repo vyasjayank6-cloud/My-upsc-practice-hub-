@@ -245,21 +245,17 @@ form.addEventListener("submit", async (event) => {
   const uploaded = [];
   try {
     status("upload-status", "Uploading question paper…");
-    let result = await supabase.storage
-      .from(bucket)
-      .upload(qPath, question, {
-        contentType: "application/pdf",
-        upsert: false,
-      });
+    let result = await supabase.storage.from(bucket).upload(qPath, question, {
+      contentType: "application/pdf",
+      upsert: false,
+    });
     if (result.error) throw result.error;
     uploaded.push(qPath);
     status("upload-status", "Uploading solution PDF…");
-    result = await supabase.storage
-      .from(bucket)
-      .upload(sPath, solution, {
-        contentType: "application/pdf",
-        upsert: false,
-      });
+    result = await supabase.storage.from(bucket).upload(sPath, solution, {
+      contentType: "application/pdf",
+      upsert: false,
+    });
     if (result.error) throw result.error;
     uploaded.push(sPath);
     status("upload-status", "Saving test details…");
