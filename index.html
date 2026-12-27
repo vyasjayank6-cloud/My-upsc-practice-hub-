@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>UPSC Practice Hub</title>
+    <title>UPSC EDGE | Personal Test Workspace</title>
     <meta
       name="description"
 
-    content="Your personal UPSC Civil Services Prelims practice and test analysis platform.."
+    content="UPSC EDGE — your personal workspace for UPSC, RAS and competitive exam practice."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,36 +15,22 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <style>
       :root {
-        --bg: #0d1117;
-        --bg-secondary: #161b22;
-        --border: #30363d;
-        --text: #c9d1d9;
-        --text-muted: #8b949e;
-        --accent: #58a6ff;
-        --accent-alpha: rgba(88, 166, 255, 0.1);
-        --success: #3fb950;
-        --success-alpha: rgba(63, 185, 80, 0.1);
-        --error: #f85149;
-        --error-alpha: rgba(248, 81, 73, 0.1);
-      }
-
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #ffffff;
-          --bg-secondary: #f6f8fa;
-          --border: #d0d7de;
-          --text: #1f2328;
-          --text-muted: #656d76;
-          --accent: #0969da;
-          --accent-alpha: rgba(9, 105, 218, 0.1);
-          --success: #1a7f37;
-          --success-alpha: rgba(26, 127, 55, 0.1);
-          --error: #cf222e;
-          --error-alpha: rgba(207, 34, 46, 0.1);
-        }
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --bg-secondary: #ffffff;
+        --border: #e2e8f0;
+        --text: #172033;
+        --text-muted: #64748b;
+        --accent: #2457c5;
+        --accent-alpha: rgba(36, 87, 197, 0.09);
+        --success: #16804a;
+        --success-alpha: rgba(22, 128, 74, 0.09);
+        --error: #c83d4b;
+        --error-alpha: rgba(200, 61, 75, 0.09);
+        --surface-soft: #edf2fa;
       }
 
       * {
@@ -61,7 +47,7 @@
         background-color: var(--bg);
         color: var(--text);
         font-family:
-          "JetBrains Mono", "SF Mono", "Fira Code", "Consolas", monospace;
+          Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         line-height: 1.6;
         min-height: 100vh;
         min-height: 100dvh;
@@ -69,7 +55,7 @@
       }
 
       .container {
-        max-width: 600px;
+        max-width: 1120px;
         margin: 0 auto;
       }
 
@@ -97,6 +83,59 @@
       .progress {
         font-size: 0.75rem;
         color: var(--text-muted);
+      }
+
+      /* UPSC EDGE dashboard */
+      .edge-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0 1.25rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 2rem;
+      }
+      .edge-brand { display: flex; align-items: center; gap: 0.75rem; }
+      .edge-mark {
+        display: grid; place-items: center; width: 40px; height: 40px;
+        border-radius: 12px; background: #173b82; color: #fff;
+        font-size: 0.9rem; font-weight: 800; letter-spacing: -0.04em;
+      }
+      .edge-brand-name { font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; }
+      .edge-brand-caption { color: var(--text-muted); font-size: 0.72rem; }
+      .edge-private {
+        color: #2457c5; background: #eaf0ff; border-radius: 999px;
+        padding: 0.35rem 0.7rem; font-size: 0.7rem; font-weight: 700;
+      }
+      .edge-welcome { margin-bottom: 1.5rem; }
+      .edge-eyebrow { color: var(--accent); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+      .edge-welcome h2 { font-size: clamp(1.7rem, 4vw, 2.35rem); letter-spacing: -0.045em; margin: 0.4rem 0; }
+      .edge-welcome p { max-width: 650px; color: var(--text-muted); margin: 0; }
+      .edge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+      .edge-card {
+        display: flex; flex-direction: column; min-height: 150px; padding: 1.1rem;
+        background: var(--bg-secondary); border: 1px solid var(--border);
+        border-radius: 14px; text-decoration: none; color: var(--text);
+        box-shadow: 0 2px 8px rgba(25, 40, 70, 0.035);
+      }
+      .edge-card:hover { border-color: #9bb5e8; transform: translateY(-1px); }
+      .edge-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .edge-card-icon { color: var(--accent); font-size: 1.25rem; margin-bottom: 0.8rem; }
+      .edge-card strong { font-size: 0.95rem; margin-bottom: 0.3rem; }
+      .edge-card span:last-child { color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+      .edge-card.is-planned { background: #f8faff; border-style: dashed; }
+      .edge-section-heading { font-size: 1rem; margin: 0 0 0.25rem; }
+      .edge-section-note { color: var(--text-muted); font-size: 0.78rem; margin: 0 0 1rem !important; }
+      .edge-library { padding-top: 0.5rem; }
+      .edge-library .unit-title { color: #334155; }
+      @media (max-width: 760px) {
+        body { padding: 1rem; }
+        .edge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+        .edge-card { min-height: 140px; padding: 0.9rem; }
+      }
+      @media (max-width: 420px) {
+        .edge-grid { grid-template-columns: 1fr; }
+        .edge-card { min-height: 0; }
       }
 
       /* Landing view */
@@ -979,8 +1018,60 @@
 
       <!-- Landing View -->
       <div id="landing" class="landing">
-        <h2 id="landing-title"></h2>
-        <p id="landing-description"></p>
+        <header class="edge-topbar">
+          <div class="edge-brand">
+            <div class="edge-mark" aria-hidden="true">UE</div>
+            <div>
+              <div class="edge-brand-name">UPSC EDGE</div>
+              <div class="edge-brand-caption">Personal examination workspace</div>
+            </div>
+          </div>
+          <span class="edge-private">PRIVATE WORKSPACE</span>
+        </header>
+
+        <section class="edge-welcome" aria-labelledby="landing-title">
+          <div class="edge-eyebrow">Your preparation, organised</div>
+          <h2 id="landing-title"></h2>
+          <p id="landing-description"></p>
+        </section>
+
+        <nav class="edge-grid" aria-label="Main workspace">
+          <a class="edge-card is-planned" href="#upload" aria-disabled="true" onclick="return false;">
+            <span class="edge-card-icon" aria-hidden="true">↥</span>
+            <strong>Upload question PDFs</strong>
+            <span>Import a question paper and its solution. PDF processing is planned for Phase 2.</span>
+          </a>
+          <a class="edge-card" href="#unit-list">
+            <span class="edge-card-icon" aria-hidden="true">▤</span>
+            <strong>Practice library</strong>
+            <span>Open the practice sets currently available in your workspace.</span>
+          </a>
+          <a class="edge-card is-planned" href="#review" aria-disabled="true" onclick="return false;">
+            <span class="edge-card-icon" aria-hidden="true">✓</span>
+            <strong>Review questions</strong>
+            <span>Approve extracted questions and answers before building a test. Coming soon.</span>
+          </a>
+          <a class="edge-card is-planned" href="#tests" aria-disabled="true" onclick="return false;">
+            <span class="edge-card-icon" aria-hidden="true">▣</span>
+            <strong>My test library</strong>
+            <span>Your approved tests will be organised here. Coming soon.</span>
+          </a>
+          <a class="edge-card" href="#history-section">
+            <span class="edge-card-icon" aria-hidden="true">◷</span>
+            <strong>Attempt history</strong>
+            <span>View saved practice history and import or export your records.</span>
+          </a>
+          <a class="edge-card is-planned" href="#performance" aria-disabled="true" onclick="return false;">
+            <span class="edge-card-icon" aria-hidden="true">▥</span>
+            <strong>Performance</strong>
+            <span>Subject-wise accuracy and weak-area analytics will be added in a later phase.</span>
+          </a>
+        </nav>
+
+        <section class="edge-library" aria-labelledby="library-heading">
+          <h3 class="edge-section-heading" id="library-heading">Available practice sets</h3>
+          <p class="edge-section-note">Choose a topic below to start practising with the current question bank.</p>
+        </section>
 
         <div id="error-msg" class="error-msg"></div>
 
