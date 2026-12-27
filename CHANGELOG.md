@@ -211,7 +211,6 @@
 - README with quick start, content format, API docs
 - Sample content demonstrating all question types
 
-
 ## 2026-12-27 — UPSC EDGE Phase 1 foundation
 
 - Rebranded the landing screen as UPSC EDGE with a responsive light-theme workspace.
@@ -219,14 +218,12 @@
 - Kept future workflows clearly marked as planned; no non-functional upload or cloud-storage actions are presented as active.
 - Preserved the existing OpenQuizzer practice engine and its content-loading flow.
 
-
 ## 2026-12-27 — Phase 2 document intake
 
 - Added a dedicated PDF intake page with exam metadata, paired question/solution uploads, file-size checks and PDF signature validation.
 - Added a downloadable metadata manifest for a validated document pair.
 - Connected the dashboard upload card to the new intake page.
 - Cloud upload and AI extraction remain disabled until a private backend and storage provider are configured; selected PDFs are not persisted by this phase.
-
 
 ## 2026-12-28 — Supabase browser integration code
 
