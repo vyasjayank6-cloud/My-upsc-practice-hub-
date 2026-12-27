@@ -1,3 +1,11 @@
+## UPSC EDGE — AI PDF extraction foundation
+
+- Added a private Supabase Edge Function that validates the signed-in user and document ownership before processing paired PDFs.
+- Added structured extraction using the question PDF and solution PDF, with the solution PDF designated as the authoritative answer/explanation source.
+- Added persistence for extracted question JSON with owner-scoped RLS.
+- Added an initial editable JSON review workspace. Saving corrections does not approve questions; extracted questions remain pending manual review.
+- Requires Supabase migration 002, an `OPENAI_API_KEY` Edge Function secret, and deployment. No API secret is stored in the repository.
+
 # Changelog
 
 ## Configurable Timer
