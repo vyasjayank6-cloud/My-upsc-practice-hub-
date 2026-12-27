@@ -12,7 +12,11 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-async function uploadToOpenAI(apiKey: string, fileName: string, bytes: ArrayBuffer) {
+async function uploadToOpenAI(
+  apiKey: string,
+  fileName: string,
+  bytes: ArrayBuffer,
+) {
   const form = new FormData();
   form.append("purpose", "user_data");
   form.append("file", new Blob([bytes], { type: "application/pdf" }), fileName);
@@ -22,22 +26,47 @@ async function uploadToOpenAI(apiKey: string, fileName: string, bytes: ArrayBuff
     body: form,
   });
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error?.message ?? "Could not send PDF for extraction.");
+  if (!response.ok) {
+    throw new Error(
+      payload.error?.message ?? "Could not send PDF for extraction.",
+    );
+  }
   return payload.id as string;
 }
 
+async function deleteOpenAIFile(apiKey: string, fileId: string) {
+  await fetch(`https://api.openai.com/v1/files/${fileId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${apiKey}` },
+  });
+}
+
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (request.method !== "POST") {
+    return json({ error: "Method not allowed." }, 405);
+  }
 
   const authorization = request.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return json({ error: "Sign in required." }, 401);
+  if (!authorization?.startsWith("Bearer ")) {
+    return json({ error: "Sign in required." }, 401);
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const openAiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!openAiKey) return json({ error: "AI service is not configured. Add OPENAI_API_KEY to Supabase Edge Function secrets." }, 503);
+  if (!openAiKey) {
+    return json(
+      {
+        error:
+          "AI service is not configured. Add OPENAI_API_KEY to Supabase Edge Function secrets.",
+      },
+      503,
+    );
+  }
 
   const userClient = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authorization } },
@@ -51,14 +80,20 @@ Deno.serve(async (request) => {
   } catch {
     return json({ error: "Send a valid documentId." }, 400);
   }
-  if (!documentId || !/^[0-9a-f-]{36}$/i.test(documentId)) return json({ error: "A valid documentId is required." }, 400);
+  if (!documentId || !/^[0-9a-f-]{36}$/i.test(documentId)) {
+    return json({ error: "A valid documentId is required." }, 400);
+  }
 
   const admin = createClient(supabaseUrl, serviceKey);
   const { data: doc, error: docError } = await admin
-    .from("test_documents").select("*").eq("id", documentId)
-    .eq("user_id", userData.user.id).maybeSingle();
+    .from("test_documents")
+    .select("*")
+    .eq("id", documentId)
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
   if (docError || !doc) return json({ error: "Document pair not found for this account." }, 404);
 
+  const openAiFileIds: string[] = [];
   try {
     const bucket = admin.storage.from("upsc-edge-private-pdfs");
     const [questionResult, solutionResult] = await Promise.all([
@@ -67,8 +102,18 @@ Deno.serve(async (request) => {
     ]);
     if (questionResult.error) throw questionResult.error;
     if (solutionResult.error) throw solutionResult.error;
-    const questionFileId = await uploadToOpenAI(openAiKey, doc.question_pdf_name, await questionResult.data.arrayBuffer());
-    const solutionFileId = await uploadToOpenAI(openAiKey, doc.solution_pdf_name, await solutionResult.data.arrayBuffer());
+    const questionFileId = await uploadToOpenAI(
+      openAiKey,
+      doc.question_pdf_name,
+      await questionResult.data.arrayBuffer(),
+    );
+    openAiFileIds.push(questionFileId);
+    const solutionFileId = await uploadToOpenAI(
+      openAiKey,
+      doc.solution_pdf_name,
+      await solutionResult.data.arrayBuffer(),
+    );
+    openAiFileIds.push(solutionFileId);
 
     const prompt = `Extract every multiple-choice question from the QUESTION PAPER PDF. Use the SOLUTION PDF as the primary and authoritative source for answer keys and explanations. Do not invent missing information. Return JSON only with this shape:
 {"questions":[{"number":"1","question":"full question text","options":[{"label":"A","text":"option text"},{"label":"B","text":"option text"}],"subject":"subject if supported, otherwise Unclassified","topic":"topic if supported, otherwise Unclassified","correct_answer":"option label or null","answer_source":"solution_pdf|not_found|ambiguous","explanation":"explanation faithfully summarised from solution PDF or empty string","difficulty":"easy|moderate|difficult|uncertain","nature":"factual|conceptual|application|uncertain","review_required":true,"review_reason":"brief reason or empty string"}]}
@@ -110,21 +155,45 @@ Include all options exactly, preserve question numbering, and do not create ques
       explanation: String(question.explanation ?? ""),
       difficulty: ["easy", "moderate", "difficult", "uncertain"].includes(question.difficulty) ? question.difficulty : "uncertain",
       nature: ["factual", "conceptual", "application", "uncertain"].includes(question.nature) ? question.nature : "uncertain",
-      review_required: question.review_required !== false || !question.correct_answer,
+      review_required:
+        question.review_required !== false || !question.correct_answer,
       review_reason: String(question.review_reason ?? ""),
       approved: false,
     }));
 
-    const { error: saveError } = await admin.from("test_extractions").upsert({
-      document_id: documentId, user_id: userData.user.id,
-      questions, extraction_status: "review_required", model: "gpt-4.1-mini",
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "document_id" });
+    const { error: saveError } = await admin
+      .from("test_extractions")
+      .upsert(
+        {
+          document_id: documentId,
+          user_id: userData.user.id,
+          questions,
+          extraction_status: "review_required",
+          model: "gpt-4.1-mini",
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "document_id" },
+      );
     if (saveError) throw saveError;
-    await admin.from("test_documents").update({ status: "review_required" }).eq("id", documentId).eq("user_id", userData.user.id);
+    await admin
+      .from("test_documents")
+      .update({ status: "review_required" })
+      .eq("id", documentId)
+      .eq("user_id", userData.user.id);
     return json({ success: true, documentId, questionCount: questions.length, questions });
   } catch (error) {
-    await admin.from("test_documents").update({ status: "failed" }).eq("id", documentId).eq("user_id", userData.user.id);
-    return json({ error: error instanceof Error ? error.message : "Extraction failed." }, 500);
+    await admin
+      .from("test_documents")
+      .update({ status: "failed" })
+      .eq("id", documentId)
+      .eq("user_id", userData.user.id);
+    return json(
+      { error: error instanceof Error ? error.message : "Extraction failed." },
+      500,
+    );
+  } finally {
+    await Promise.all(
+      openAiFileIds.map((fileId) => deleteOpenAIFile(openAiKey, fileId)),
+    );
   }
 });
