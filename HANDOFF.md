@@ -1,25 +1,29 @@
-# Handoff — UPSC EDGE AI PDF extraction foundation
+# Handoff — UPSC EDGE AI extraction integration
 
-## Added
-- `supabase/migrations/002_ai_question_extraction.sql`: private per-user extraction result table with RLS.
-- `supabase/functions/extract-test/index.ts`: validates caller JWT and document ownership, downloads the paired private PDFs, submits them to OpenAI Responses API, and persists structured question data.
-- `AI_EXTRACTION_SETUP.md`: deployment and secret setup instructions.
-- Upload page: Extract questions action and editable JSON review area. Corrections can be saved; no question is marked approved.
+## Current verified state
+- Supabase migration 001 and migration 002 have been applied by the owner.
+- Private paired PDF uploads and authenticated document listing were tested successfully.
+- The `extract-test` Edge Function is deployed through GitHub Actions.
+- PR #8 updated the browser UI to display JSON error details and removed the stale "AI extraction is not connected" message.
 
-## Required before live use
-1. Apply migration 002 in Supabase SQL Editor.
-2. Deploy `extract-test` from the Supabase dashboard and add `OPENAI_API_KEY` under Edge Function Secrets. See `AI_EXTRACTION_SETUP.md`.
-3. Merge and deploy this PR, then test with a non-sensitive sample PDF pair.
-4. Review API billing and provider data-retention terms before processing coaching material.
+## This hardening change
+- Reads current Supabase runtime keys from `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS`, default entry, with fallback to legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
+- Adds structured failure stages: `document_lookup`, `pdf_download`, `openai_file_upload`, `openai_response`, and `save_extraction`.
+- Handles best-effort OpenAI file cleanup so network errors during deletion do not override an otherwise successful extraction.
 
-## Limitations
-- The current review surface is an editable JSON editor, not yet a polished per-question form.
-- Questions remain unapproved; full approval controls, test generation and reports are future phases.
-- OCR quality and extraction accuracy need validation with varied PDFs.
-- The function creates temporary OpenAI file objects; provider-side deletion/retention cleanup is a hardening task.
-- Automated tests and Prettier checks have not been run in this tool session. CI must pass before merge.
+## Required live verification
+1. Confirm GitHub Actions CI passes and the automatic deploy workflow succeeds after merge.
+2. Reload `upload.html` on the phone. The notice should say AI extraction is available.
+3. Retry the existing saved document pair. Do not upload duplicates.
+4. If the invocation still fails, the UI now reports the exact stage, error message and available error code. Use that response to continue diagnosis.
+
+## Current limitations
+- Question review is editable JSON, not yet a per-question visual editor.
+- Questions remain unapproved until manually reviewed. Approval controls, test generation, timed attempts and performance reports are not yet implemented.
+- OCR and extraction accuracy require validation against varied PDF layouts.
+- OpenAI temporary-file deletion is best-effort; confirm current provider retention terms before treating this as production-grade.
 
 ## Security
-- Never place `OPENAI_API_KEY` or Supabase service-role credentials in GitHub Pages or browser code.
-- The Edge Function checks user identity and ownership before using the service-role client.
-- Keep the Storage bucket private and RLS enabled.
+- `OPENAI_API_KEY` remains in Supabase Edge Function Secrets only.
+- Supabase project secret API key is obtained from the Supabase runtime, never stored in GitHub or browser code.
+- Keep the storage bucket private and RLS enabled.
