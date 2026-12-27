@@ -1,0 +1,87 @@
+
+{
+  "chapterTitle": "Historical Background",
+  "chapterDescription": "Important constitutional developments during British rule in India.",
+  "problems": [
+    {
+      "id": "polity-hb-001",
+      "type": "multiple-choice",
+      "tags": ["polity", "historical-background", "regulating-act"],
+      "question": "With reference to the Regulating Act of 1773, consider the following statements:\n1. It designated the Governor of Bengal as the Governor-General of Bengal.\n2. It established a Supreme Court at Calcutta.\n3. It introduced the system of separate electorates in India.\nWhich of the statements given above are correct?",
+      "options": [
+        "1 and 2 only",
+        "2 and 3 only",
+        "1 and 3 only",
+        "1, 2 and 3"
+      ],
+      "correct": 0,
+      "explanation": "The Regulating Act of 1773 designated the Governor of Bengal as Governor-General of Bengal and provided for a Supreme Court at Calcutta. Separate electorates were introduced much later by the Indian Councils Act of 1909.",
+      "detailedExplanation": "<p>The Regulating Act of 1773 was the first major step taken by the British Parliament to regulate the affairs of the East India Company in India. Warren Hastings became the first Governor-General of Bengal. The Supreme Court at Calcutta was established in 1774.</p>",
+      "references": []
+    },
+    {
+      "id": "polity-hb-002",
+      "type": "multiple-choice",
+      "tags": ["polity", "historical-background", "pitts-india-act"],
+      "question": "Which of the following was a feature of Pitt's India Act, 1784?",
+      "options": [
+        "Introduction of provincial autonomy",
+        "Establishment of a Board of Control",
+        "Introduction of separate electorates",
+        "Creation of the office of Secretary of State for India"
+      ],
+      "correct": 1,
+      "explanation": "Pitt's India Act established a Board of Control to supervise the political affairs of the East India Company.",
+      "detailedExplanation": "<p>The Act established a system of dual control. The Court of Directors managed commercial affairs, while the Board of Control supervised political affairs.</p>",
+      "references": []
+    },
+    {
+      "id": "polity-hb-003",
+      "type": "multiple-choice",
+      "tags": ["polity", "historical-background", "charter-act"],
+      "question": "The Charter Act of 1833 is significant because it:",
+      "options": [
+        "Introduced provincial autonomy",
+        "Made the Governor-General of Bengal the Governor-General of India",
+        "Introduced direct elections to legislative councils",
+        "Established the Federal Court"
+      ],
+      "correct": 1,
+      "explanation": "The Charter Act of 1833 made the Governor-General of Bengal the Governor-General of India. Lord William Bentinck became the first Governor-General of India.",
+      "detailedExplanation": "<p>The Act centralised legislative powers and ended the East India Company's commercial activities, making it purely an administrative body.</p>",
+      "references": []
+    },
+    {
+      "id": "polity-hb-004",
+      "type": "multiple-choice",
+      "tags": ["polity", "historical-background", "government-of-india-act"],
+      "question": "The Government of India Act, 1858 transferred the governance of India from:",
+      "options": [
+        "British Parliament to the East India Company",
+        "East India Company to the British Crown",
+        "British Crown to the British Parliament",
+        "Governor-General to provincial governments"
+      ],
+      "correct": 1,
+      "explanation": "The Government of India Act, 1858 ended Company rule and transferred Indian administration to the British Crown.",
+      "detailedExplanation": "<p>The Act followed the Revolt of 1857. It abolished the Board of Control and Court of Directors and created the office of Secretary of State for India.</p>",
+      "references": []
+    },
+    {
+      "id": "polity-hb-005",
+      "type": "multiple-choice",
+      "tags": ["polity", "historical-background", "indian-councils-act"],
+      "question": "Consider the following statements about the Indian Councils Act, 1909:\n1. It introduced separate electorates for Muslims.\n2. It is also known as the Morley-Minto Reforms.\n3. It introduced responsible government at the Centre.\nWhich of the statements given above are correct?",
+      "options": [
+        "1 and 2 only",
+        "2 and 3 only",
+        "1 and 3 only",
+        "1, 2 and 3"
+      ],
+      "correct": 0,
+      "explanation": "The Indian Councils Act, 1909 introduced separate electorates for Muslims and is known as the Morley-Minto Reforms. It did not introduce responsible government at the Centre.",
+      "detailedExplanation": "<p>The Act expanded legislative councils and permitted limited discussion of budgets and supplementary questions. However, it did not establish responsible government.</p>",
+      "references": []
+    }
+  ]
+}
