@@ -43,8 +43,8 @@ _Completed items go in CHANGELOG.md. Update when flagging features for future wo
 - [x] Phase 2 frontend — PDF intake form, document pairing, metadata capture and basic PDF validation.
 - [x] Phase 2 backend foundation — Supabase migration, private bucket definition, metadata table and owner-scoped RLS policies.
 - [x] Phase 2 integration code — Add Supabase email/password auth, private paired-PDF uploads, metadata persistence, signed downloads, document listing and deletion. Live browser testing and deployment remain pending.
-- [ ] Phase 3 — AI extraction of questions, options, subjects, answer keys, difficulty, question nature and explanations from the paired PDFs.
-- [ ] Phase 4 — Manual question review, correction and approval; uncertain or unmatched answers must be flagged, never silently guessed.
+- [x] Phase 3 backend foundation — Secure Supabase Edge Function validates the signed-in owner, reads paired private PDFs, calls the configured AI model and persists structured extraction JSON.\n- [x] Phase 3 basic review workspace — Extract action and editable JSON review surface; corrections save without marking questions approved.\n- [ ] Phase 3 live deployment — Apply migration 002, configure OPENAI_API_KEY as a Supabase secret, deploy the Edge Function and test real PDFs.\n- [ ] Phase 3 hardening — Add per-question visual editor, OCR fallback, confidence/traceability fields and deletion of temporary provider file objects.
+- [ ] Phase 4 — Full manual question review, correction and explicit approval; uncertain or unmatched answers must be flagged, never silently guessed.
 - [ ] Phase 5 — Test generation and configurable exam settings; record each submitted response and preserve the attempt.
 - [ ] Phase 6 — Post-test result and detailed analysis:
   - [ ] Result summary: correct, incorrect, unattempted, score, attempted count and accuracy.
