@@ -31,7 +31,7 @@ Future features and improvements for OpenQuizzer. Completed work is in `CHANGELO
 ## Won't Do (Out of Scope)
 
 - Build systems or transpilation — stays zero-dependency
-- Mobile apps — PWA is sufficient
+- Native mobile apps — PWA is sufficient
 
 ---
 
@@ -41,7 +41,8 @@ _Completed items go in CHANGELOG.md. Update when flagging features for future wo
 
 - [x] Phase 1 — Personal light-theme dashboard and navigation foundation.
 - [x] Phase 2 frontend — PDF intake form, document pairing, metadata capture and basic PDF validation.
-- [ ] Phase 2 backend — Private cloud storage, authentication, secure upload endpoint and document records.
+- [x] Phase 2 backend foundation — Supabase migration, private bucket definition, metadata table and owner-scoped RLS policies.
+- [ ] Phase 2 integration — Connect Supabase authentication and real PDF uploads; save metadata and add document listing/deletion.
 - [ ] Phase 3 — AI extraction of questions, options, subjects, answer keys, difficulty, question nature and explanations from the paired PDFs.
 - [ ] Phase 4 — Manual question review, correction and approval; uncertain or unmatched answers must be flagged, never silently guessed.
 - [ ] Phase 5 — Test generation and configurable exam settings; record each submitted response and preserve the attempt.
