@@ -8,7 +8,7 @@
 
 ## Required before live use
 1. Apply migration 002 in Supabase SQL Editor.
-2. From a computer with Supabase CLI installed, link project `lgbyvarwofmeicecwsoe`, set `OPENAI_API_KEY` as a Supabase secret, and deploy `extract-test`. See `AI_EXTRACTION_SETUP.md`.
+2. Deploy `extract-test` from the Supabase dashboard and add `OPENAI_API_KEY` under Edge Function Secrets. See `AI_EXTRACTION_SETUP.md`.
 3. Merge and deploy this PR, then test with a non-sensitive sample PDF pair.
 4. Review API billing and provider data-retention terms before processing coaching material.
 
