@@ -93,8 +93,17 @@ Deno.serve(async (request) => {
     .eq("id", documentId)
     .eq("user_id", userData.user.id)
     .maybeSingle();
-  if (docError || !doc)
+  if (docError) {
+    console.error("Document lookup failed:", docError.message, docError.code);
+    return json(
+      { error: "Could not look up the saved test document.", detail: docError.message, code: docError.code },
+      500,
+    );
+  }
+  if (!doc) {
+    console.warn("Document lookup returned no row for authenticated user.");
     return json({ error: "Document pair not found for this account." }, 404);
+  }
 
   const openAiFileIds: string[] = [];
   try {
