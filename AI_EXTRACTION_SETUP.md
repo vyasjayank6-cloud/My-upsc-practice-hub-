@@ -9,18 +9,15 @@ In Supabase Dashboard → SQL Editor → New query, run the complete file:
 
 It creates `public.test_extractions`, with owner-scoped RLS, for extracted questions and review status.
 
-## 2. Install the Supabase CLI and deploy
+## 2. Deploy from the Supabase dashboard (no computer required)
 
-From a computer with the repository checked out:
+1. Open Supabase Dashboard for project `lgbyvarwofmeicecwsoe`.
+2. Open **Edge Functions** and create a function named `extract-test`.
+3. Paste the complete contents of `supabase/functions/extract-test/index.ts` into the function editor.
+4. Open **Edge Function Secrets** and add `OPENAI_API_KEY`. Do not put this key in GitHub or browser code.
+5. Deploy the function.
 
-```bash
-supabase login
-supabase link --project-ref lgbyvarwofmeicecwsoe
-supabase secrets set OPENAI_API_KEY=your_openai_api_key
-supabase functions deploy extract-test
-```
-
-The Supabase project supplies SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY to Edge Functions. Do not paste the service-role key into this repository or the browser.
+Supabase provides its own project URL and service credentials to Edge Functions. Never copy the service-role key into this repository or the browser.
 
 ## 3. Current function contract
 
@@ -35,4 +32,4 @@ The function checks the caller's identity, verifies that the document belongs to
 - This first backend milestone returns and persists extracted question JSON. The interactive question-review editor and approval workflow are the next UI milestone.
 - Scanned or low-quality PDFs may require OCR/manual correction. Never treat an uncertain AI answer as verified.
 - Review the provider's current data-use and retention terms before uploading confidential or licensed coaching material.
-- OpenAI file objects are created for processing; set an appropriate retention/deletion policy before production use.
+- OpenAI file objects are created for processing. This initial version does not automatically delete them; do not treat the function as production-ready until cleanup/retention handling is implemented.
