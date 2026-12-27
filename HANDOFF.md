@@ -1,50 +1,36 @@
-# Handoff — UPSC EDGE PDF intake and analysis requirements
+# Handoff — UPSC EDGE private PDF upload foundation
 
-## Completed
-- Added `upload.html` as a standalone document intake screen.
-- Captures exam, year, subject, test name and optional notes.
-- Accepts one question-paper PDF and one answer-key/solution PDF.
-- Validates file presence, size (25 MB maximum), and PDF signature.
-- Produces a downloadable JSON metadata manifest after successful validation.
-- Linked the dashboard's Upload question PDFs card to the new page.
+## Completed in this phase
+- Added `supabase/migrations/001_private_pdf_storage.sql`.
+- Defined a private Storage bucket named `upsc-edge-private-pdfs` with a 25 MiB per-file limit and PDF MIME allowlist.
+- Added a `public.test_documents` table for exam metadata and the two uploaded document paths.
+- Enabled row-level security on metadata records.
+- Added owner-scoped policies for metadata and Storage object access.
+- Added `SUPABASE_SETUP.md` with setup steps, expected object paths and security guidance.
 
-## Important limitation
-This phase does not upload or persist PDF bytes. The files remain selected in the browser session only. The manifest contains metadata, not the document contents. Cloud upload and AI extraction are not operational until a secure backend is configured. The app does not yet generate tests from uploaded PDFs or produce the requested post-test report.
+## Not yet operational
+The app is still not connected to a live Supabase project. There is no sign-in UI, no actual cloud upload, no cross-device document listing, and no AI extraction yet. Do not claim PDFs are being saved until a real project is configured and the integration is tested.
 
-## Required post-test experience
-The reference design has two views:
+## Required user setup
+1. Create a Supabase project.
+2. Enable email authentication and configure the GitHub Pages redirect URL.
+3. Run `supabase/migrations/001_private_pdf_storage.sql` in the Supabase SQL Editor.
+4. Provide the Project URL and publishable/anon key for frontend configuration. Never provide a service-role key, database password or secret key.
 
-### 1. Result
-- Overall counts: correct, incorrect and unattempted.
-- Attempted count, score and accuracy.
-- Subject-wise table with total questions, attempted, correct, incorrect, marks and percentage.
+## Next code work after project setup
+- Add Supabase client initialization using only the public Project URL and publishable/anon key.
+- Add sign-in/sign-out and persistent session handling.
+- Upload the question and solution PDFs to the private bucket under `<user-id>/<document-id>/...`.
+- Insert a document metadata row only when both uploads succeed; implement cleanup/retry for partial failures.
+- Add a user's document list and safe deletion flow.
+- Verify access isolation with two separate accounts before enabling the feature.
 
-### 2. Detailed analysis
-Show every question, in order, with four content sections:
-1. **Question and subject** — question number, full question and options, subject/topic.
-2. **Correct answer and classification** — correct option/answer, difficulty and question nature (for example, factual or conceptual) when supported by the source.
-3. **Your response and marks** — selected answer or “Not attempted”, correctness status and marks awarded/deducted.
-4. **Explanation** — explanation extracted from the uploaded solution PDF, preserving its meaning and relevant details.
-
-Provide clear correct/incorrect/unattempted indicators and filters by status and subject. The detailed view should work on mobile without requiring a wide desktop table; use stacked question cards or an accessible horizontally scrollable table.
-
-## Source and scoring rules
-- Pair the question paper PDF with its answer-key/solution PDF.
-- Use the solution PDF as the primary source for correct answers and explanations.
-- Flag missing, ambiguous or conflicting answer-key entries for manual review. Never silently guess.
-- Distinguish source-derived explanations from any AI-added clarification.
-- Store the user's submitted response for every question so the final report can compare it with the verified key.
-- Make marking configurable per test. Support the UPSC-style GS scheme (+2, -2/3, 0) when selected; do not assume every exam uses the same scheme.
-
-## Next implementation sequence
-1. Configure private cloud storage, authentication and user-specific access policies.
-2. Add secure PDF upload and document records.
-3. Add server-side AI extraction and answer-key matching.
-4. Add a manual review screen before test creation.
-5. Generate the test and record submitted responses.
-6. Build the result and detailed analysis report described above.
-
-Never expose service-role credentials or private AI-provider keys in GitHub Pages frontend code.
+## Existing product requirements retained
+- Use the uploaded solution PDF as the primary source for correct answers and explanations.
+- Flag uncertain answer-key matches for manual review.
+- Do not include AIR, percentile or cohort averages in reports.
+- Post-test reports should show overall counts, score, accuracy, subject-wise performance and four-section analysis for each question.
 
 ## Validation
+- SQL and browser integration have not been run against a live Supabase project.
 - Automated repository tests and Prettier checks have not been run in this environment.
