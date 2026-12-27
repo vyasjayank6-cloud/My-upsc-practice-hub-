@@ -37,3 +37,16 @@ Future features and improvements for OpenQuizzer. Completed work is in `CHANGELO
 ---
 
 _Completed items go in CHANGELOG.md. Update when flagging features for future work._
+
+
+## UPSC EDGE application roadmap
+
+- [x] Phase 1 — Personal light-theme dashboard and navigation foundation.
+- [x] Phase 2 frontend — PDF intake form, document pairing, metadata capture and basic PDF validation.
+- [ ] Phase 2 backend — Configure private cloud storage, authenticated upload endpoint and document records.
+- [ ] Phase 3 — AI extraction of questions, options, answer keys and explanations.
+- [ ] Phase 4 — Manual question review, correction and approval.
+- [ ] Phase 5 — Test generation and configurable exam settings.
+- [ ] Phase 6 — Attempt history, scoring and performance analytics.
+
+The cloud backend is a deliberate dependency: never place service-role credentials or private API keys in the static GitHub Pages frontend.
