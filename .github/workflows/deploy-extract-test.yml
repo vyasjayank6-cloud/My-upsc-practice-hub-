@@ -1,6 +1,12 @@
 name: Deploy UPSC EDGE extraction function
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/extract-test/**"
+      - ".github/workflows/deploy-extract-test.yml"
   workflow_dispatch:
 
 permissions:
