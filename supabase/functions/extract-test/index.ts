@@ -13,7 +13,6 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-
 // Supabase's current Edge Runtime exposes named API keys as JSON maps.
 // Keep legacy fallbacks so older projects continue to work.
 function readDefaultKey(mapName: string, legacyName: string): string {
@@ -98,10 +97,7 @@ Deno.serve(async (request) => {
   let anonKey: string;
   let serviceKey: string;
   try {
-    anonKey = readDefaultKey(
-      "SUPABASE_PUBLISHABLE_KEYS",
-      "SUPABASE_ANON_KEY",
-    );
+    anonKey = readDefaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
     serviceKey = readDefaultKey(
       "SUPABASE_SECRET_KEYS",
       "SUPABASE_SERVICE_ROLE_KEY",
@@ -109,7 +105,10 @@ Deno.serve(async (request) => {
   } catch (error) {
     return json(
       {
-        error: error instanceof Error ? error.message : "Supabase keys are misconfigured.",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Supabase keys are misconfigured.",
         code: "SUPABASE_KEY_CONFIGURATION_ERROR",
       },
       503,
