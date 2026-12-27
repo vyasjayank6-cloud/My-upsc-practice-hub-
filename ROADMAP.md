@@ -51,7 +51,6 @@ _Completed items go in CHANGELOG.md. Update when flagging features for future wo
   - [ ] Every-question review in four content sections: (1) question + subject, (2) correct answer + difficulty + question nature, (3) user's answer + marks/status, and (4) explanation from the uploaded solution PDF.
   - [ ] Clear visual status for correct, incorrect and unattempted questions; allow filtering by status and subject.
   - [ ] Scoring rules configurable by exam/test. For UPSC-style GS mocks, support +2 for correct, -2/3 for incorrect and 0 for unattempted when selected by the user.
-  - [ ] AIR, percentile and cohort averages appear only when reliable comparison data is available; never fabricate them.
   - [ ] Save reports to attempt history so the user can revisit performance across devices.
 
 The solution PDF is the primary source for the answer key and explanations. If it is missing, ambiguous or inconsistent with an extracted question, mark that item for manual verification. AI-generated interpretation must be distinguishable from text actually present in the PDF.
