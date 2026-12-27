@@ -1,50 +1,31 @@
-# Handoff — UPSC EDGE PDF intake and analysis requirements
+# Handoff — UPSC EDGE Supabase browser integration
 
-## Completed
-- Added `upload.html` as a standalone document intake screen.
-- Captures exam, year, subject, test name and optional notes.
-- Accepts one question-paper PDF and one answer-key/solution PDF.
-- Validates file presence, size (25 MB maximum), and PDF signature.
-- Produces a downloadable JSON metadata manifest after successful validation.
-- Linked the dashboard's Upload question PDFs card to the new page.
+## Implemented on this branch
+- Added `supabase-config.js` with the Project URL and publishable key only.
+- Added `supabase-app.js` for email/password sign-up, sign-in, sign-out, private paired-PDF upload, metadata persistence, per-user listing, signed download links and deletion.
+- Updated `upload.html` to use the Supabase integration.
+- Uploads use user-scoped object paths. If the second upload or metadata insert fails, already-uploaded objects are cleaned up.
 
-## Important limitation
-This phase does not upload or persist PDF bytes. The files remain selected in the browser session only. The manifest contains metadata, not the document contents. Cloud upload and AI extraction are not operational until a secure backend is configured. The app does not yet generate tests from uploaded PDFs or produce the requested post-test report.
+## Limitations and required validation
+- AI extraction, question review, test generation and performance reports are not implemented by this phase.
+- Browser integration has not yet been tested against the live project; automated tests and Prettier checks have not been run in this environment.
+- GitHub Pages will not serve these changes until the PR is reviewed/merged and deployed.
+- Add this exact redirect URL in Supabase Authentication → URL Configuration → Redirect URLs: `https://vyasjayank6-cloud.github.io/upsc-edge/upload.html`.
+- The app loads Supabase JS v2 from esm.sh, so the browser needs internet access.
 
-## Required post-test experience
-The reference design has two views:
+## Security
+- The publishable key in `supabase-config.js` is intended for browser use. RLS and private Storage policies are required.
+- Never commit service-role/secret keys, database passwords or AI-provider secrets.
+- The SQL migration must be applied to the same Mumbai project configured in `supabase-config.js`.
 
-### 1. Result
-- Overall counts: correct, incorrect and unattempted.
-- Attempted count, score and accuracy.
-- Subject-wise table with total questions, attempted, correct, incorrect, marks and percentage.
+## Next steps
+1. Review and merge this PR into `feat/upsc-edge-dashboard`.
+2. Verify the Auth redirect allowlist.
+3. Deploy the dashboard branch to GitHub Pages.
+4. Test account creation, email confirmation, sign-in, upload, listing, signed downloads and deletion.
+5. Test isolation with a second account before relying on the storage.
 
-### 2. Detailed analysis
-Show every question, in order, with four content sections:
-1. **Question and subject** — question number, full question and options, subject/topic.
-2. **Correct answer and classification** — correct option/answer, difficulty and question nature (for example, factual or conceptual) when supported by the source.
-3. **Your response and marks** — selected answer or “Not attempted”, correctness status and marks awarded/deducted.
-4. **Explanation** — explanation extracted from the uploaded solution PDF, preserving its meaning and relevant details.
-
-Provide clear correct/incorrect/unattempted indicators and filters by status and subject. The detailed view should work on mobile without requiring a wide desktop table; use stacked question cards or an accessible horizontally scrollable table.
-
-## Source and scoring rules
-- Pair the question paper PDF with its answer-key/solution PDF.
-- Use the solution PDF as the primary source for correct answers and explanations.
-- Flag missing, ambiguous or conflicting answer-key entries for manual review. Never silently guess.
-- Distinguish source-derived explanations from any AI-added clarification.
-- Store the user's submitted response for every question so the final report can compare it with the verified key.
-- Make marking configurable per test. Support the UPSC-style GS scheme (+2, -2/3, 0) when selected; do not assume every exam uses the same scheme.
-
-## Next implementation sequence
-1. Configure private cloud storage, authentication and user-specific access policies.
-2. Add secure PDF upload and document records.
-3. Add server-side AI extraction and answer-key matching.
-4. Add a manual review screen before test creation.
-5. Generate the test and record submitted responses.
-6. Build the result and detailed analysis report described above.
-
-Never expose service-role credentials or private AI-provider keys in GitHub Pages frontend code.
-
-## Validation
-- Automated repository tests and Prettier checks have not been run in this environment.
+## Product requirements retained
+- Uploaded solution PDF remains the primary source for answers and explanations in the later extraction workflow.
+- Ambiguous or missing answer matches must be flagged for manual review.
+- No AIR, percentile or cohort averages in personal performance reports.

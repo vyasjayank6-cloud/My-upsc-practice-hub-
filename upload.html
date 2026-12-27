@@ -72,7 +72,16 @@
     <h1>Upload your test documents</h1>
     <p class="intro">Add the original question paper and its answer key or solution PDF. We will validate the files and collect the test details before AI extraction and manual question review.</p>
 
-    <form id="document-form" novalidate>
+    <section class="panel" id="auth-panel">
+      <h2>Sign in to UPSC EDGE</h2>
+      <p class="hint">Use the same account on your iPad, Android phone and desktop.</p>
+      <div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required /></div>
+      <div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required /></div>
+      <div class="actions"><button class="primary" id="sign-in" type="button">Sign in</button><button class="secondary" id="sign-up" type="button">Create account</button></div>
+      <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel hidden" id="account-panel"><h2>Your account</h2><p id="account-email" class="hint"></p><div class="actions"><button class="secondary" id="sign-out" type="button">Sign out</button><button class="secondary" id="refresh-documents" type="button">Refresh documents</button></div></section>
+    <form id="document-form" class="hidden" novalidate>
       <section class="panel">
         <h2>Test details</h2>
         <div class="grid">
@@ -127,123 +136,27 @@
       </section>
 
       <div class="notice info">
-        <strong>Current phase:</strong> This page validates and prepares your document pair. AI extraction, private cloud upload and cross-device access will be enabled after the secure cloud service is connected.
+        <strong>Private cloud upload:</strong> Both PDFs will be stored in your private UPSC EDGE account. AI extraction is not connected yet.
       </div>
       <div class="notice warning">
-        <strong>Privacy:</strong> Selected PDFs remain in this browser session only. They are not uploaded or saved by this page. Do not treat this as cloud backup.
+        <strong>Privacy:</strong> Only your signed-in account can access its uploaded PDFs. Files are not public.
       </div>
       <div class="actions">
-        <button class="primary" type="submit">Validate documents</button>
+        <button class="primary" id="upload-button" type="submit">Upload both PDFs</button>
         <button class="secondary" type="reset">Clear form</button>
       </div>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="upload-status" class="status" role="status" aria-live="polite"></p>
       <section id="summary" class="panel hidden" aria-live="polite">
         <h2>Document pair validated</h2>
         <p id="summary-text"></p>
         <div class="actions">
           <button class="secondary" type="button" id="download-manifest">Download test details (.json)</button>
         </div>
-        <p class="hint">This JSON contains document metadata only, not the PDF contents.</p>
+        <p class="hint">AI extraction and question review will be added in a later phase.</p>
       </section>
     </form>
   </main>
-  <script>
-    const form = document.querySelector("#document-form");
-    const questionInput = document.querySelector("#question-pdf");
-    const solutionInput = document.querySelector("#solution-pdf");
-    const status = document.querySelector("#status");
-    const summary = document.querySelector("#summary");
-    const summaryText = document.querySelector("#summary-text");
-    const maxBytes = 25 * 1024 * 1024;
-    let validatedManifest = null;
-
-    function formatSize(bytes) {
-      return bytes < 1024 * 1024
-        ? Math.round(bytes / 1024) + " KB"
-        : (bytes / (1024 * 1024)).toFixed(1) + " MB";
-    }
-
-    async function validatePdf(file) {
-      if (!file) return "Choose a PDF file.";
-      if (file.size === 0) return "The selected file is empty.";
-      if (file.size > maxBytes) return "File exceeds the 25 MB limit.";
-      const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-      const signature = String.fromCharCode(...header);
-      if (signature !== "%PDF-") return "The file does not have a valid PDF signature.";
-      return "";
-    }
-
-    function showFile(input, target) {
-      const file = input.files[0];
-      target.textContent = file ? file.name + " · " + formatSize(file.size) : "No file selected.";
-      summary.classList.add("hidden");
-      validatedManifest = null;
-    }
-
-    questionInput.addEventListener("change", () => showFile(questionInput, document.querySelector("#question-meta")));
-    solutionInput.addEventListener("change", () => showFile(solutionInput, document.querySelector("#solution-meta")));
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      summary.classList.add("hidden");
-      status.textContent = "Checking files…";
-
-      const exam = document.querySelector("#exam").value;
-      const subject = document.querySelector("#subject").value.trim();
-      const title = document.querySelector("#test-title").value.trim();
-      const questionFile = questionInput.files[0];
-      const solutionFile = solutionInput.files[0];
-
-      if (!exam || !subject || !title) {
-        status.textContent = "Complete the examination, subject and test name fields.";
-        return;
-      }
-
-      const questionError = await validatePdf(questionFile);
-      const solutionError = await validatePdf(solutionFile);
-      if (questionError || solutionError) {
-        status.textContent = [questionError && "Question paper: " + questionError, solutionError && "Solution: " + solutionError].filter(Boolean).join(" ");
-        return;
-      }
-
-      validatedManifest = {
-        schemaVersion: 1,
-        createdAt: new Date().toISOString(),
-        exam,
-        year: document.querySelector("#year").value || null,
-        subject,
-        title,
-        notes: document.querySelector("#notes").value.trim(),
-        documents: [
-          { role: "question-paper", name: questionFile.name, sizeBytes: questionFile.size, type: questionFile.type || "application/pdf" },
-          { role: "solution", name: solutionFile.name, sizeBytes: solutionFile.size, type: solutionFile.type || "application/pdf" }
-        ],
-        processingStatus: "awaiting-secure-cloud-connection"
-      };
-
-      summaryText.textContent = title + " · " + exam + " · " + subject + ". Both PDFs passed basic file validation.";
-      summary.classList.remove("hidden");
-      status.textContent = "Validation complete. Files are still only in this browser session; no cloud upload has occurred.";
-    });
-
-    document.querySelector("#download-manifest").addEventListener("click", () => {
-      if (!validatedManifest) return;
-      const blob = new Blob([JSON.stringify(validatedManifest, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "upsc-edge-test-details.json";
-      link.click();
-      URL.revokeObjectURL(url);
-    });
-
-    form.addEventListener("reset", () => {
-      validatedManifest = null;
-      summary.classList.add("hidden");
-      status.textContent = "";
-      document.querySelector("#question-meta").textContent = "No question paper selected.";
-      document.querySelector("#solution-meta").textContent = "No solution PDF selected.";
-    });
-  </script>
+  <section class="panel hidden" id="documents-panel"><h2>Your saved test documents</h2><div id="documents-list"></div><p id="documents-status" class="status" role="status" aria-live="polite"></p></section>
+  <script type="module" src="./supabase-app.js"></script>
 </body>
 </html>

@@ -226,3 +226,12 @@
 - Added a downloadable metadata manifest for a validated document pair.
 - Connected the dashboard upload card to the new intake page.
 - Cloud upload and AI extraction remain disabled until a private backend and storage provider are configured; selected PDFs are not persisted by this phase.
+
+
+## 2026-12-28 — Supabase browser integration code
+
+- Added browser-safe Supabase configuration using the Project URL and publishable key only.
+- Added email/password account creation, sign-in and sign-out.
+- Added authenticated paired-PDF uploads to private user-scoped Storage paths, with cleanup on partial failure.
+- Added test metadata persistence, per-user document listing, short-lived signed download links and deletion.
+- Live browser validation and AI extraction remain pending.
