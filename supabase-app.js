@@ -248,7 +248,9 @@ $("save-review").addEventListener("click", async () => {
         !Array.isArray(question.options) ||
         !question.options.length
       ) {
-        throw new Error("Each question needs question text and at least one option.");
+        throw new Error(
+          "Each question needs question text and at least one option.",
+        );
       }
       question.approved = false;
       if (!question.correct_answer || question.review_required) {

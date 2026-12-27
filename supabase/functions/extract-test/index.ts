@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://vyasjayank6-cloud.github.io",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -72,7 +73,8 @@ Deno.serve(async (request) => {
     global: { headers: { Authorization: authorization } },
   });
   const { data: userData, error: authError } = await userClient.auth.getUser();
-  if (authError || !userData.user) return json({ error: "Your session is invalid. Sign in again." }, 401);
+  if (authError || !userData.user)
+    return json({ error: "Your session is invalid. Sign in again." }, 401);
 
   let documentId: string;
   try {
@@ -91,7 +93,8 @@ Deno.serve(async (request) => {
     .eq("id", documentId)
     .eq("user_id", userData.user.id)
     .maybeSingle();
-  if (docError || !doc) return json({ error: "Document pair not found for this account." }, 404);
+  if (docError || !doc)
+    return json({ error: "Document pair not found for this account." }, 404);
 
   const openAiFileIds: string[] = [];
   try {
@@ -121,27 +124,36 @@ Include all options exactly, preserve question numbering, and do not create ques
 
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
-      headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${openAiKey}`,
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: [{
-          role: "user",
-          content: [
-            { type: "input_text", text: prompt },
-            { type: "input_file", file_id: questionFileId },
-            { type: "input_file", file_id: solutionFileId },
-          ],
-        }],
+        input: [
+          {
+            role: "user",
+            content: [
+              { type: "input_text", text: prompt },
+              { type: "input_file", file_id: questionFileId },
+              { type: "input_file", file_id: solutionFileId },
+            ],
+          },
+        ],
         text: { format: { type: "json_object" } },
       }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message ?? "AI extraction failed.");
-    const outputText = result.output?.flatMap((item: any) => item.content ?? [])
+    if (!response.ok)
+      throw new Error(result.error?.message ?? "AI extraction failed.");
+    const outputText = result.output
+      ?.flatMap((item: any) => item.content ?? [])
       .find((part: any) => part.type === "output_text")?.text;
-    if (!outputText) throw new Error("AI returned no structured question data.");
+    if (!outputText)
+      throw new Error("AI returned no structured question data.");
     const parsed = JSON.parse(outputText);
-    if (!Array.isArray(parsed.questions)) throw new Error("AI response did not contain a questions array.");
+    if (!Array.isArray(parsed.questions))
+      throw new Error("AI response did not contain a questions array.");
 
     const questions = parsed.questions.map((question: any, index: number) => ({
       id: crypto.randomUUID(),
@@ -151,36 +163,51 @@ Include all options exactly, preserve question numbering, and do not create ques
       subject: String(question.subject ?? "Unclassified"),
       topic: String(question.topic ?? "Unclassified"),
       correct_answer: question.correct_answer ?? null,
-      answer_source: ["solution_pdf", "not_found", "ambiguous"].includes(question.answer_source) ? question.answer_source : "ambiguous",
+      answer_source: ["solution_pdf", "not_found", "ambiguous"].includes(
+        question.answer_source,
+      )
+        ? question.answer_source
+        : "ambiguous",
       explanation: String(question.explanation ?? ""),
-      difficulty: ["easy", "moderate", "difficult", "uncertain"].includes(question.difficulty) ? question.difficulty : "uncertain",
-      nature: ["factual", "conceptual", "application", "uncertain"].includes(question.nature) ? question.nature : "uncertain",
+      difficulty: ["easy", "moderate", "difficult", "uncertain"].includes(
+        question.difficulty,
+      )
+        ? question.difficulty
+        : "uncertain",
+      nature: ["factual", "conceptual", "application", "uncertain"].includes(
+        question.nature,
+      )
+        ? question.nature
+        : "uncertain",
       review_required:
         question.review_required !== false || !question.correct_answer,
       review_reason: String(question.review_reason ?? ""),
       approved: false,
     }));
 
-    const { error: saveError } = await admin
-      .from("test_extractions")
-      .upsert(
-        {
-          document_id: documentId,
-          user_id: userData.user.id,
-          questions,
-          extraction_status: "review_required",
-          model: "gpt-4.1-mini",
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "document_id" },
-      );
+    const { error: saveError } = await admin.from("test_extractions").upsert(
+      {
+        document_id: documentId,
+        user_id: userData.user.id,
+        questions,
+        extraction_status: "review_required",
+        model: "gpt-4.1-mini",
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "document_id" },
+    );
     if (saveError) throw saveError;
     await admin
       .from("test_documents")
       .update({ status: "review_required" })
       .eq("id", documentId)
       .eq("user_id", userData.user.id);
-    return json({ success: true, documentId, questionCount: questions.length, questions });
+    return json({
+      success: true,
+      documentId,
+      questionCount: questions.length,
+      questions,
+    });
   } catch (error) {
     await admin
       .from("test_documents")

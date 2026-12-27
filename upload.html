@@ -404,7 +404,37 @@
     </main>
     <section class="panel hidden" id="documents-panel">
       <h2>Your saved test documents</h2>
-      <div id="documents-list"></div>\n      <section id="review-panel" class="panel hidden">\n        <h2>Extracted questions — review workspace</h2>\n        <p id="review-count" class="hint"></p>\n        <input id="review-document-id" type="hidden" />\n        <label for="review-json">Extracted question data (editable JSON)</label>\n        <textarea id="review-json" rows="18" spellcheck="false"></textarea>\n        <p class="hint">Check every question, option, answer and explanation against your PDFs. Items marked review_required need particular attention. Saving corrections does not approve questions.</p>\n        <div class="actions"><button class="primary" id="save-review" type="button">Save corrections</button></div>\n        <p id="review-status" class="status" role="status" aria-live="polite"></p>\n      </section>
+      <div id="documents-list"></div>
+      \n
+      <section id="review-panel" class="panel hidden">
+        \n
+        <h2>Extracted questions — review workspace</h2>
+        \n
+        <p id="review-count" class="hint"></p>
+        \n <input id="review-document-id" type="hidden" />\n
+        <label for="review-json">Extracted question data (editable JSON)</label
+        >\n
+        <textarea id="review-json" rows="18" spellcheck="false"></textarea>\n
+        <p class="hint">
+          Check every question, option, answer and explanation against your
+          PDFs. Items marked review_required need particular attention. Saving
+          corrections does not approve questions.
+        </p>
+        \n
+        <div class="actions">
+          <button class="primary" id="save-review" type="button">
+            Save corrections
+          </button>
+        </div>
+        \n
+        <p
+          id="review-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        \n
+      </section>
       <p
         id="documents-status"
         class="status"
