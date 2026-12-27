@@ -1,3 +1,10 @@
+## UPSC EDGE — AI PDF extraction integration hardening
+
+- Updated the Edge Function to read Supabase's current publishable/secret key maps, with legacy-key fallback.
+- Added stage-specific error codes for document lookup, PDF download, OpenAI upload/response and extraction persistence.
+- Made temporary OpenAI file cleanup best-effort so a cleanup network failure cannot turn a successful extraction into a failed request.
+- Updated the upload page to show actionable function response details.
+
 ## UPSC EDGE — AI PDF extraction foundation
 
 - Added a private Supabase Edge Function that validates the signed-in user and document ownership before processing paired PDFs.
