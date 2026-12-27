@@ -1,0 +1,39 @@
+name: Temporary PR 8 format repair
+
+on:
+  push:
+    branches:
+      - fix/extraction-error-details-and-status
+    paths:
+      - ".github/workflows/temporary-format-pr8.yml"
+      - "supabase-app.js"
+      - "upload.html"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/extraction-error-details-and-status
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Format changed files
+        run: npx prettier --write supabase-app.js upload.html
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then
+            echo "No formatting changes required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase-app.js upload.html
+          git commit -m "Format PR 8 extraction UI changes"
+          git push
