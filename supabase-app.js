@@ -119,8 +119,12 @@ async function loadDocuments() {
             const responseBody = await extractionError.context.clone().json();
             detail = [
               responseBody.error,
+              responseBody.stage ? "Stage: " + responseBody.stage : "",
               responseBody.detail,
               responseBody.code ? "Code: " + responseBody.code : "",
+              extractionError.context.status
+                ? "HTTP " + extractionError.context.status
+                : "",
             ]
               .filter(Boolean)
               .join(" — ");
