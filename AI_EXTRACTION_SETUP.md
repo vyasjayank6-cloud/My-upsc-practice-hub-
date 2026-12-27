@@ -9,15 +9,16 @@ In Supabase Dashboard → SQL Editor → New query, run the complete file:
 
 It creates `public.test_extractions`, with owner-scoped RLS, for extracted questions and review status.
 
-## 2. Deploy from the Supabase dashboard (no computer required)
+## 2. Deploy from GitHub Actions (phone-friendly)
 
-1. Open Supabase Dashboard for project `lgbyvarwofmeicecwsoe`.
-2. Open **Edge Functions** and create a function named `extract-test`.
-3. Paste the complete contents of `supabase/functions/extract-test/index.ts` into the function editor.
-4. Open **Edge Function Secrets** and add `OPENAI_API_KEY`. Do not put this key in GitHub or browser code.
-5. Deploy the function.
+1. In the GitHub repository, open Settings → Secrets and variables → Actions → Repository secrets.
+2. Add `SUPABASE_ACCESS_TOKEN` using a project-scoped Supabase access token with Edge Functions read/write permission.
+3. In GitHub, open Actions → **Deploy UPSC EDGE extraction function** → Run workflow.
+4. Wait for the workflow to finish successfully.
 
-Supabase provides its own project URL and service credentials to Edge Functions. Never copy the service-role key into this repository or the browser.
+The workflow deploys `supabase/functions/extract-test/index.ts` to project `lgbyvarwofmeicecwsoe`. The OpenAI API key remains in Supabase Edge Function Secrets as `OPENAI_API_KEY`; it is not stored in GitHub. Supabase provides its own project URL and service credentials to Edge Functions. Never copy the service-role key into this repository or the browser.
+
+For a future deployment, run the workflow again after the function code changes.
 
 ## 3. Current function contract
 
@@ -32,4 +33,4 @@ The function checks the caller's identity, verifies that the document belongs to
 - This first backend milestone returns and persists extracted question JSON. The interactive question-review editor and approval workflow are the next UI milestone.
 - Scanned or low-quality PDFs may require OCR/manual correction. Never treat an uncertain AI answer as verified.
 - Review the provider's current data-use and retention terms before uploading confidential or licensed coaching material.
-- OpenAI file objects are created for processing. This initial version does not automatically delete them; do not treat the function as production-ready until cleanup/retention handling is implemented.
+- The function attempts to delete temporary OpenAI file objects after processing. Cleanup is best-effort and should be reviewed before production use.
