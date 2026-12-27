@@ -180,7 +180,8 @@ Deno.serve(async (request) => {
       {
         error: "Could not look up the saved test document.",
         detail: docError.message,
-        code: docError.code,
+        code: docError.code || "DOCUMENT_LOOKUP_FAILED",
+        stage: "document_lookup",
       },
       500,
     );
@@ -302,11 +303,12 @@ Include all options exactly, preserve question numbering, and do not create ques
       { onConflict: "document_id" },
     );
     if (saveError) throw saveError;
-    await admin
+    const { error: statusError } = await admin
       .from("test_documents")
       .update({ status: "review_required" })
       .eq("id", documentId)
       .eq("user_id", userData.user.id);
+    if (statusError) throw statusError;
     return json({
       success: true,
       documentId,
