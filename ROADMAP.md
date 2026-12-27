@@ -42,7 +42,7 @@ _Completed items go in CHANGELOG.md. Update when flagging features for future wo
 - [x] Phase 1 — Personal light-theme dashboard and navigation foundation.
 - [x] Phase 2 frontend — PDF intake form, document pairing, metadata capture and basic PDF validation.
 - [x] Phase 2 backend foundation — Supabase migration, private bucket definition, metadata table and owner-scoped RLS policies.
-- [ ] Phase 2 integration — Connect Supabase authentication and real PDF uploads; save metadata and add document listing/deletion.
+- [x] Phase 2 integration code — Add Supabase email/password auth, private paired-PDF uploads, metadata persistence, signed downloads, document listing and deletion. Live browser testing and deployment remain pending.
 - [ ] Phase 3 — AI extraction of questions, options, subjects, answer keys, difficulty, question nature and explanations from the paired PDFs.
 - [ ] Phase 4 — Manual question review, correction and approval; uncertain or unmatched answers must be flagged, never silently guessed.
 - [ ] Phase 5 — Test generation and configurable exam settings; record each submitted response and preserve the attempt.
