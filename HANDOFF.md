@@ -18,7 +18,6 @@ The reference design has two views:
 - Overall counts: correct, incorrect and unattempted.
 - Attempted count, score and accuracy.
 - Subject-wise table with total questions, attempted, correct, incorrect, marks and percentage.
-- AIR, percentile and top-cohort averages only if reliable comparison/cohort data exists. Do not invent these values.
 
 ### 2. Detailed analysis
 Show every question, in order, with four content sections:
@@ -36,7 +35,6 @@ Provide clear correct/incorrect/unattempted indicators and filters by status and
 - Distinguish source-derived explanations from any AI-added clarification.
 - Store the user's submitted response for every question so the final report can compare it with the verified key.
 - Make marking configurable per test. Support the UPSC-style GS scheme (+2, -2/3, 0) when selected; do not assume every exam uses the same scheme.
-- AIR, percentile and cohort averages require actual comparison data; otherwise omit them.
 
 ## Next implementation sequence
 1. Configure private cloud storage, authentication and user-specific access policies.
