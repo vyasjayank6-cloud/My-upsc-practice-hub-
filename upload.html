@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Upload PDFs | UPSC EDGE</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #fff;
+      --surface-soft: #edf2fa;
+      --border: #e2e8f0;
+      --text: #172033;
+      --muted: #64748b;
+      --accent: #2457c5;
+      --accent-soft: #eaf0ff;
+      --success: #16804a;
+      --warning: #9a6200;
+      --danger: #c83d4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; min-height: 100vh; background: var(--bg);
+      color: var(--text); font: 15px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(860px, 100%); margin: 0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding: 8px 0 22px; border-bottom:1px solid var(--border); }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.04em; }
+    .mark { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:#173b82; color:white; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .back { font-size:.85rem; font-weight:600; }
+    h1 { font-size:clamp(1.7rem,4vw,2.25rem); letter-spacing:-.04em; margin:28px 0 6px; }
+    .intro { color:var(--muted); margin:0 0 24px; max-width:680px; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; margin:16px 0; box-shadow:0 2px 10px rgba(25,40,70,.035); }
+    .panel h2 { font-size:1rem; margin:0 0 16px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    label { display:block; font-size:.82rem; font-weight:700; margin-bottom:7px; }
+    input, select, textarea {
+      width:100%; min-width:0; border:1px solid #cbd5e1; border-radius:9px; padding:11px 12px;
+      background:#fff; color:var(--text); font:inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline:3px solid var(--accent-soft); border-color:var(--accent); }
+    .field { margin-bottom:15px; }
+    .field:last-child { margin-bottom:0; }
+    .hint { color:var(--muted); font-size:.75rem; margin:6px 0 0; }
+    .dropzone { border:1.5px dashed #9aaac2; border-radius:12px; background:#f9fbff; padding:18px; }
+    .dropzone input { padding:9px; background:white; }
+    .file-meta { color:var(--muted); font-size:.78rem; margin:8px 0 0; overflow-wrap:anywhere; }
+    .notice { border-radius:11px; padding:13px 15px; font-size:.83rem; margin:16px 0; }
+    .notice.info { color:#234681; background:#edf3ff; border:1px solid #cfddfb; }
+    .notice.warning { color:#704900; background:#fff7e6; border:1px solid #f2d99b; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    button { border:0; border-radius:9px; padding:11px 16px; font:600 .86rem inherit; cursor:pointer; }
+    .primary { background:var(--accent); color:white; }
+    .secondary { background:var(--surface-soft); color:var(--text); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .status { min-height:1.4em; color:var(--muted); font-size:.8rem; margin-top:12px; }
+    .hidden { display:none; }
+    @media(max-width:620px) { body { padding:15px; } .grid { grid-template-columns:1fr; gap:0; } .panel { padding:17px; } .topbar { align-items:flex-start; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true">UE</span><span>UPSC EDGE</span></div>
+      <a class="back" href="./index.html">← Dashboard</a>
+    </header>
+
+    <h1>Upload your test documents</h1>
+    <p class="intro">Add the original question paper and its answer key or solution PDF. We will validate the files and collect the test details before AI extraction and manual question review.</p>
+
+    <form id="document-form" novalidate>
+      <section class="panel">
+        <h2>Test details</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="exam">Examination</label>
+            <select id="exam" required>
+              <option value="">Select examination</option>
+              <option>UPSC CSE</option>
+              <option>RAS</option>
+              <option>Other competitive exam</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="year">Exam year</label>
+            <input id="year" type="number" min="1990" max="2100" placeholder="e.g. 2026" />
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="subject">Subject / paper</label>
+            <input id="subject" maxlength="100" placeholder="e.g. Indian Polity / GS Paper I" required />
+          </div>
+          <div class="field">
+            <label for="test-title">Test name</label>
+            <input id="test-title" maxlength="120" placeholder="e.g. Vision IAS Test 04" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" rows="2" maxlength="500" placeholder="Any details about this paper..."></textarea>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Document files</h2>
+        <div class="field">
+          <label for="question-pdf">Question paper PDF</label>
+          <div class="dropzone">
+            <input id="question-pdf" type="file" accept="application/pdf,.pdf" required />
+            <p class="hint">One PDF containing the questions. Maximum 25 MB.</p>
+            <p id="question-meta" class="file-meta">No question paper selected.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="solution-pdf">Answer key / solution PDF</label>
+          <div class="dropzone">
+            <input id="solution-pdf" type="file" accept="application/pdf,.pdf" required />
+            <p class="hint">The answer key or detailed explanations. Maximum 25 MB.</p>
+            <p id="solution-meta" class="file-meta">No solution PDF selected.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="notice info">
+        <strong>Current phase:</strong> This page validates and prepares your document pair. AI extraction, private cloud upload and cross-device access will be enabled after the secure cloud service is connected.
+      </div>
+      <div class="notice warning">
+        <strong>Privacy:</strong> Selected PDFs remain in this browser session only. They are not uploaded or saved by this page. Do not treat this as cloud backup.
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Validate documents</button>
+        <button class="secondary" type="reset">Clear form</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <section id="summary" class="panel hidden" aria-live="polite">
+        <h2>Document pair validated</h2>
+        <p id="summary-text"></p>
+        <div class="actions">
+          <button class="secondary" type="button" id="download-manifest">Download test details (.json)</button>
+        </div>
+        <p class="hint">This JSON contains document metadata only, not the PDF contents.</p>
+      </section>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector("#document-form");
+    const questionInput = document.querySelector("#question-pdf");
+    const solutionInput = document.querySelector("#solution-pdf");
+    const status = document.querySelector("#status");
+    const summary = document.querySelector("#summary");
+    const summaryText = document.querySelector("#summary-text");
+    const maxBytes = 25 * 1024 * 1024;
+    let validatedManifest = null;
+
+    function formatSize(bytes) {
+      return bytes < 1024 * 1024
+        ? Math.round(bytes / 1024) + " KB"
+        : (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    async function validatePdf(file) {
+      if (!file) return "Choose a PDF file.";
+      if (file.size === 0) return "The selected file is empty.";
+      if (file.size > maxBytes) return "File exceeds the 25 MB limit.";
+      const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+      const signature = String.fromCharCode(...header);
+      if (signature !== "%PDF-") return "The file does not have a valid PDF signature.";
+      return "";
+    }
+
+    function showFile(input, target) {
+      const file = input.files[0];
+      target.textContent = file ? file.name + " · " + formatSize(file.size) : "No file selected.";
+      summary.classList.add("hidden");
+      validatedManifest = null;
+    }
+
+    questionInput.addEventListener("change", () => showFile(questionInput, document.querySelector("#question-meta")));
+    solutionInput.addEventListener("change", () => showFile(solutionInput, document.querySelector("#solution-meta")));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      summary.classList.add("hidden");
+      status.textContent = "Checking files…";
+
+      const exam = document.querySelector("#exam").value;
+      const subject = document.querySelector("#subject").value.trim();
+      const title = document.querySelector("#test-title").value.trim();
+      const questionFile = questionInput.files[0];
+      const solutionFile = solutionInput.files[0];
+
+      if (!exam || !subject || !title) {
+        status.textContent = "Complete the examination, subject and test name fields.";
+        return;
+      }
+
+      const questionError = await validatePdf(questionFile);
+      const solutionError = await validatePdf(solutionFile);
+      if (questionError || solutionError) {
+        status.textContent = [questionError && "Question paper: " + questionError, solutionError && "Solution: " + solutionError].filter(Boolean).join(" ");
+        return;
+      }
+
+      validatedManifest = {
+        schemaVersion: 1,
+        createdAt: new Date().toISOString(),
+        exam,
+        year: document.querySelector("#year").value || null,
+        subject,
+        title,
+        notes: document.querySelector("#notes").value.trim(),
+        documents: [
+          { role: "question-paper", name: questionFile.name, sizeBytes: questionFile.size, type: questionFile.type || "application/pdf" },
+          { role: "solution", name: solutionFile.name, sizeBytes: solutionFile.size, type: solutionFile.type || "application/pdf" }
+        ],
+        processingStatus: "awaiting-secure-cloud-connection"
+      };
+
+      summaryText.textContent = title + " · " + exam + " · " + subject + ". Both PDFs passed basic file validation.";
+      summary.classList.remove("hidden");
+      status.textContent = "Validation complete. Files are still only in this browser session; no cloud upload has occurred.";
+    });
+
+    document.querySelector("#download-manifest").addEventListener("click", () => {
+      if (!validatedManifest) return;
+      const blob = new Blob([JSON.stringify(validatedManifest, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "upsc-edge-test-details.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    form.addEventListener("reset", () => {
+      validatedManifest = null;
+      summary.classList.add("hidden");
+      status.textContent = "";
+      document.querySelector("#question-meta").textContent = "No question paper selected.";
+      document.querySelector("#solution-meta").textContent = "No solution PDF selected.";
+    });
+  </script>
+</body>
+</html>
