@@ -112,7 +112,8 @@ async function loadDocuments() {
         });
       extract.disabled = false;
       if (extractionError || extraction?.error) {
-        let detail = extraction?.detail || extraction?.error || extractionError?.message;
+        let detail =
+          extraction?.detail || extraction?.error || extractionError?.message;
         if (extractionError?.context) {
           try {
             const responseBody = await extractionError.context.clone().json();
