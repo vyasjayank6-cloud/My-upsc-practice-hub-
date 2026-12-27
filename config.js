@@ -19,9 +19,10 @@ export const CONFIG = {
   // },
   units: [
     {
-      id: 1,
-      title: "Sample Unit",
-      chapters: [{ num: 1, title: "Sample Chapter", ready: true }],
+      id: 2,
+  title: "Indian Polity",
+  chapters: [
+    { num: 1, title: "Historical Background", ready: true }],
     },
   ],
 };
