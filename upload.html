@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Upload PDFs | UPSC EDGE</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --surface: #fff;
+        --surface-soft: #edf2fa;
+        --border: #e2e8f0;
+        --text: #172033;
+        --muted: #64748b;
+        --accent: #2457c5;
+        --accent-soft: #eaf0ff;
+        --success: #16804a;
+        --warning: #9a6200;
+        --danger: #c83d4b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      .shell {
+        width: min(860px, 100%);
+        margin: 0 auto;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 0 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #173b82;
+        color: white;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .back {
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 4vw, 2.25rem);
+        letter-spacing: -0.04em;
+        margin: 28px 0 6px;
+      }
+      .intro {
+        color: var(--muted);
+        margin: 0 0 24px;
+        max-width: 680px;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        margin: 16px 0;
+        box-shadow: 0 2px 10px rgba(25, 40, 70, 0.035);
+      }
+      .panel h2 {
+        font-size: 1rem;
+        margin: 0 0 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 11px 12px;
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 3px solid var(--accent-soft);
+        border-color: var(--accent);
+      }
+      .field {
+        margin-bottom: 15px;
+      }
+      .field:last-child {
+        margin-bottom: 0;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 0.75rem;
+        margin: 6px 0 0;
+      }
+      .dropzone {
+        border: 1.5px dashed #9aaac2;
+        border-radius: 12px;
+        background: #f9fbff;
+        padding: 18px;
+      }
+      .dropzone input {
+        padding: 9px;
+        background: white;
+      }
+      .file-meta {
+        color: var(--muted);
+        font-size: 0.78rem;
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .notice {
+        border-radius: 11px;
+        padding: 13px 15px;
+        font-size: 0.83rem;
+        margin: 16px 0;
+      }
+      .notice.info {
+        color: #234681;
+        background: #edf3ff;
+        border: 1px solid #cfddfb;
+      }
+      .notice.warning {
+        color: #704900;
+        background: #fff7e6;
+        border: 1px solid #f2d99b;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      button {
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 16px;
+        font: inherit;
+        font-weight: 600;
+        font-size: 0.86rem;
+        cursor: pointer;
+      }
+      .primary {
+        background: var(--accent);
+        color: white;
+      }
+      .secondary {
+        background: var(--surface-soft);
+        color: var(--text);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .status {
+        min-height: 1.4em;
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 12px;
+      }
+      .hidden {
+        display: none;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 15px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .panel {
+          padding: 17px;
+        }
+        .topbar {
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">UE</span><span>UPSC EDGE</span>
+        </div>
+        <a class="back" href="./index.html">← Dashboard</a>
+      </header>
+
+      <h1>Upload your test documents</h1>
+      <p class="intro">
+        Add the original question paper and its answer key or solution PDF. We
+        will validate the files and collect the test details before AI
+        extraction and manual question review.
+      </p>
+
+      <section class="panel" id="auth-panel">
+        <h2>Sign in to UPSC EDGE</h2>
+        <p class="hint">
+          Use the same account on your iPad, Android phone and desktop.
+        </p>
+        <div class="field">
+          <label for="auth-email">Email</label
+          ><input id="auth-email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label
+          ><input
+            id="auth-password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          />
+        </div>
+        <div class="actions">
+          <button class="primary" id="sign-in" type="button">Sign in</button
+          ><button class="secondary" id="sign-up" type="button">
+            Create account
+          </button>
+        </div>
+        <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="panel hidden" id="account-panel">
+        <h2>Your account</h2>
+        <p id="account-email" class="hint"></p>
+        <div class="actions">
+          <button class="secondary" id="sign-out" type="button">Sign out</button
+          ><button class="secondary" id="refresh-documents" type="button">
+            Refresh documents
+          </button>
+        </div>
+      </section>
+      <form id="document-form" class="hidden" novalidate>
+        <section class="panel">
+          <h2>Test details</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="exam">Examination</label>
+              <select id="exam" required>
+                <option value="">Select examination</option>
+                <option>UPSC CSE</option>
+                <option>RAS</option>
+                <option>Other competitive exam</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="year">Exam year</label>
+              <input
+                id="year"
+                type="number"
+                min="1990"
+                max="2100"
+                placeholder="e.g. 2026"
+              />
+            </div>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label for="subject">Subject / paper</label>
+              <input
+                id="subject"
+                maxlength="100"
+                placeholder="e.g. Indian Polity / GS Paper I"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="test-title">Test name</label>
+              <input
+                id="test-title"
+                maxlength="120"
+                placeholder="e.g. Vision IAS Test 04"
+                required
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label for="notes">Notes (optional)</label>
+            <textarea
+              id="notes"
+              rows="2"
+              maxlength="500"
+              placeholder="Any details about this paper..."
+            ></textarea>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Document files</h2>
+          <div class="field">
+            <label for="question-pdf">Question paper PDF</label>
+            <div class="dropzone">
+              <input
+                id="question-pdf"
+                type="file"
+                accept="application/pdf,.pdf"
+                required
+              />
+              <p class="hint">
+                One PDF containing the questions. Maximum 25 MB.
+              </p>
+              <p id="question-meta" class="file-meta">
+                No question paper selected.
+              </p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="solution-pdf">Answer key / solution PDF</label>
+            <div class="dropzone">
+              <input
+                id="solution-pdf"
+                type="file"
+                accept="application/pdf,.pdf"
+                required
+              />
+              <p class="hint">
+                The answer key or detailed explanations. Maximum 25 MB.
+              </p>
+              <p id="solution-meta" class="file-meta">
+                No solution PDF selected.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div class="notice info">
+          <strong>Private cloud upload:</strong> Both PDFs will be stored in
+          your private UPSC EDGE account. AI extraction is not connected yet.
+        </div>
+        <div class="notice warning">
+          <strong>Privacy:</strong> Only your signed-in account can access its
+          uploaded PDFs. Files are not public.
+        </div>
+        <div class="actions">
+          <button class="primary" id="upload-button" type="submit">
+            Upload both PDFs
+          </button>
+          <button class="secondary" type="reset">Clear form</button>
+        </div>
+        <p
+          id="upload-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <section id="summary" class="panel hidden" aria-live="polite">
+          <h2>Document pair validated</h2>
+          <p id="summary-text"></p>
+          <div class="actions">
+            <button class="secondary" type="button" id="download-manifest">
+              Download test details (.json)
+            </button>
+          </div>
+          <p class="hint">
+            AI extraction and question review will be added in a later phase.
+          </p>
+        </section>
+      </form>
+    </main>
+    <section class="panel hidden" id="documents-panel">
+      <h2>Your saved test documents</h2>
+      <div id="documents-list"></div>
+      <p
+        id="documents-status"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </section>
+    <script type="module" src="./supabase-app.js"></script>
+  </body>
+</html>

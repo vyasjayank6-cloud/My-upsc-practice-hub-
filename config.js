@@ -3,9 +3,9 @@
 // See README.md for the full content format.
 
 export const CONFIG = {
-  title: "UPSC Private Hub",
+  title: "UPSC EDGE | Personal Test Workspace",
   description:
-    "Personal UPSC Prelims MCQ practice, mock tests, and performance analysis.",
+    "UPSC EDGE — your personal workspace for UPSC, RAS and competitive exam practice.",
   // maxProblems: 10, // Optional: Limit "Practice All" sessions to this many problems
   // timeLimit: 60, // Optional: Default seconds per question (0 or omit = disabled)
   // timeLimitOptions: [45, 60, 90], // Optional: Let learners choose a timer (Off is included)
@@ -20,9 +20,8 @@ export const CONFIG = {
   units: [
     {
       id: 2,
-  title: "Indian Polity",
-  chapters: [
-    { num: 1, title: "Historical Background", ready: true }],
+      title: "Indian Polity",
+      chapters: [{ num: 1, title: "Historical Background", ready: true }],
     },
   ],
 };

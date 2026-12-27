@@ -1,4 +1,3 @@
-
 {
   "chapterTitle": "Historical Background",
   "chapterDescription": "Important constitutional developments during British rule in India.",
@@ -8,12 +7,7 @@
       "type": "multiple-choice",
       "tags": ["polity", "historical-background", "regulating-act"],
       "question": "With reference to the Regulating Act of 1773, consider the following statements:\n1. It designated the Governor of Bengal as the Governor-General of Bengal.\n2. It established a Supreme Court at Calcutta.\n3. It introduced the system of separate electorates in India.\nWhich of the statements given above are correct?",
-      "options": [
-        "1 and 2 only",
-        "2 and 3 only",
-        "1 and 3 only",
-        "1, 2 and 3"
-      ],
+      "options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
       "correct": 0,
       "explanation": "The Regulating Act of 1773 designated the Governor of Bengal as Governor-General of Bengal and provided for a Supreme Court at Calcutta. Separate electorates were introduced much later by the Indian Councils Act of 1909.",
       "detailedExplanation": "<p>The Regulating Act of 1773 was the first major step taken by the British Parliament to regulate the affairs of the East India Company in India. Warren Hastings became the first Governor-General of Bengal. The Supreme Court at Calcutta was established in 1774.</p>",
@@ -72,12 +66,7 @@
       "type": "multiple-choice",
       "tags": ["polity", "historical-background", "indian-councils-act"],
       "question": "Consider the following statements about the Indian Councils Act, 1909:\n1. It introduced separate electorates for Muslims.\n2. It is also known as the Morley-Minto Reforms.\n3. It introduced responsible government at the Centre.\nWhich of the statements given above are correct?",
-      "options": [
-        "1 and 2 only",
-        "2 and 3 only",
-        "1 and 3 only",
-        "1, 2 and 3"
-      ],
+      "options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
       "correct": 0,
       "explanation": "The Indian Councils Act, 1909 introduced separate electorates for Muslims and is known as the Morley-Minto Reforms. It did not introduce responsible government at the Centre.",
       "detailedExplanation": "<p>The Act expanded legislative councils and permitted limited discussion of budgets and supplementary questions. However, it did not establish responsible government.</p>",

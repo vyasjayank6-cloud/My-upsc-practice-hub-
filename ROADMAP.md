@@ -16,8 +16,8 @@ Future features and improvements for OpenQuizzer. Completed work is in `CHANGELO
 ## Requested by Instances
 
 - [ ] **Interview case mode (linked prompts)** — Support a single evolving case with 4-8 linked prompts where new constraints appear mid-session (e.g., "traffic spike", "compliance requirement"). Preserve context across prompts and score both correctness and adaptation quality.
-- [ ] **Confidence capture + calibration metrics** — Optional confidence input per answer (e.g., low/medium/high) and dashboard metrics that compare confidence vs correctness to expose overconfidence and guide review priority.
-- [ ] **Blueprint coverage planner** — Allow instances to define target coverage weights (tags/units/chapters) and report under-practiced areas directly in the dashboard so users can train to an interview blueprint instead of random volume.
+- [ ] **Confidence capture + calibration metrics** — Optional confidence input per answer (e.g., low/medium/high) and report confidence vs correctness to expose overconfidence and guide review priority.
+- [ ] **Blueprint coverage planner** — Allow instances to define target coverage weights (tags/units/chapters) and report under-practiced areas directly in the dashboard.
 
 ## Exploring
 
@@ -31,9 +31,29 @@ Future features and improvements for OpenQuizzer. Completed work is in `CHANGELO
 ## Won't Do (Out of Scope)
 
 - Build systems or transpilation — stays zero-dependency
-- User accounts or server-side storage — stays static
-- Mobile apps — PWA is sufficient
+- Native mobile apps — PWA is sufficient
 
 ---
 
 _Completed items go in CHANGELOG.md. Update when flagging features for future work._
+
+## UPSC EDGE application roadmap
+
+- [x] Phase 1 — Personal light-theme dashboard and navigation foundation.
+- [x] Phase 2 frontend — PDF intake form, document pairing, metadata capture and basic PDF validation.
+- [x] Phase 2 backend foundation — Supabase migration, private bucket definition, metadata table and owner-scoped RLS policies.
+- [x] Phase 2 integration code — Add Supabase email/password auth, private paired-PDF uploads, metadata persistence, signed downloads, document listing and deletion. Live browser testing and deployment remain pending.
+- [ ] Phase 3 — AI extraction of questions, options, subjects, answer keys, difficulty, question nature and explanations from the paired PDFs.
+- [ ] Phase 4 — Manual question review, correction and approval; uncertain or unmatched answers must be flagged, never silently guessed.
+- [ ] Phase 5 — Test generation and configurable exam settings; record each submitted response and preserve the attempt.
+- [ ] Phase 6 — Post-test result and detailed analysis:
+  - [ ] Result summary: correct, incorrect, unattempted, score, attempted count and accuracy.
+  - [ ] Subject-wise breakdown: total questions, attempted, correct, incorrect, marks and percentage.
+  - [ ] Every-question review in four content sections: (1) question + subject, (2) correct answer + difficulty + question nature, (3) user's answer + marks/status, and (4) explanation from the uploaded solution PDF.
+  - [ ] Clear visual status for correct, incorrect and unattempted questions; allow filtering by status and subject.
+  - [ ] Scoring rules configurable by exam/test. For UPSC-style GS mocks, support +2 for correct, -2/3 for incorrect and 0 for unattempted when selected by the user.
+  - [ ] Save reports to attempt history so the user can revisit performance across devices.
+
+The solution PDF is the primary source for the answer key and explanations. If it is missing, ambiguous or inconsistent with an extracted question, mark that item for manual verification. AI-generated interpretation must be distinguishable from text actually present in the PDF.
+
+The cloud backend is a deliberate dependency: never place service-role credentials or private AI API keys in the static GitHub Pages frontend.
