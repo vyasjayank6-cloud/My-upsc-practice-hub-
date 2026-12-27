@@ -210,3 +210,11 @@
 - 48 engine tests
 - README with quick start, content format, API docs
 - Sample content demonstrating all question types
+
+
+## 2026-12-27 — UPSC EDGE Phase 1 foundation
+
+- Rebranded the landing screen as UPSC EDGE with a responsive light-theme workspace.
+- Added dashboard navigation cards for PDF upload, practice library, question review, test library, attempt history and performance.
+- Kept future workflows clearly marked as planned; no non-functional upload or cloud-storage actions are presented as active.
+- Preserved the existing OpenQuizzer practice engine and its content-loading flow.
