@@ -56,8 +56,11 @@ async function uploadToOpenAI(
   });
   const payload = await response.json();
   if (!response.ok) {
-    throw new Error(
-      payload.error?.message ?? "Could not send PDF for extraction.",
+    throw Object.assign(
+      new Error(
+        payload.error?.message ?? "Could not send PDF for extraction.",
+      ),
+      { code: payload.error?.code ?? `OPENAI_FILE_HTTP_${response.status}` },
     );
   }
   return payload.id as string;
@@ -248,8 +251,12 @@ Include all options exactly, preserve question numbering, and do not create ques
       }),
     });
     const result = await response.json();
-    if (!response.ok)
-      throw new Error(result.error?.message ?? "AI extraction failed.");
+    if (!response.ok) {
+      throw Object.assign(
+        new Error(result.error?.message ?? "AI extraction failed."),
+        { code: result.error?.code ?? `OPENAI_HTTP_${response.status}` },
+      );
+    }
     const outputText = result.output
       ?.flatMap((item: any) => item.content ?? [])
       .find((part: any) => part.type === "output_text")?.text;
@@ -307,7 +314,12 @@ Include all options exactly, preserve question numbering, and do not create ques
       .update({ status: "review_required" })
       .eq("id", documentId)
       .eq("user_id", userData.user.id);
-    if (statusError) throw statusError;
+    if (statusError) {
+      console.error(
+        "Extraction saved, but document status update failed:",
+        statusError.message,
+      );
+    }
     return json({
       success: true,
       documentId,
@@ -315,11 +327,14 @@ Include all options exactly, preserve question numbering, and do not create ques
       questions,
     });
   } catch (error) {
-    await admin
+    const { error: markFailedError } = await admin
       .from("test_documents")
       .update({ status: "failed" })
       .eq("id", documentId)
       .eq("user_id", userData.user.id);
+    if (markFailedError) {
+      console.error("Could not mark document failed:", markFailedError.message);
+    }
     const message =
       error instanceof Error ? error.message : "Extraction failed.";
     const code = errorCode(error);
