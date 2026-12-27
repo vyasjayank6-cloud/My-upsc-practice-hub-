@@ -1,36 +1,31 @@
-# Handoff — UPSC EDGE private PDF upload foundation
+# Handoff — UPSC EDGE Supabase browser integration
 
-## Completed in this phase
-- Added `supabase/migrations/001_private_pdf_storage.sql`.
-- Defined a private Storage bucket named `upsc-edge-private-pdfs` with a 25 MiB per-file limit and PDF MIME allowlist.
-- Added a `public.test_documents` table for exam metadata and the two uploaded document paths.
-- Enabled row-level security on metadata records.
-- Added owner-scoped policies for metadata and Storage object access.
-- Added `SUPABASE_SETUP.md` with setup steps, expected object paths and security guidance.
+## Implemented on this branch
+- Added `supabase-config.js` with the Project URL and publishable key only.
+- Added `supabase-app.js` for email/password sign-up, sign-in, sign-out, private paired-PDF upload, metadata persistence, per-user listing, signed download links and deletion.
+- Updated `upload.html` to use the Supabase integration.
+- Uploads use user-scoped object paths. If the second upload or metadata insert fails, already-uploaded objects are cleaned up.
 
-## Not yet operational
-The app is still not connected to a live Supabase project. There is no sign-in UI, no actual cloud upload, no cross-device document listing, and no AI extraction yet. Do not claim PDFs are being saved until a real project is configured and the integration is tested.
+## Limitations and required validation
+- AI extraction, question review, test generation and performance reports are not implemented by this phase.
+- Browser integration has not yet been tested against the live project; automated tests and Prettier checks have not been run in this environment.
+- GitHub Pages will not serve these changes until the PR is reviewed/merged and deployed.
+- Add this exact redirect URL in Supabase Authentication → URL Configuration → Redirect URLs: `https://vyasjayank6-cloud.github.io/upsc-edge/upload.html`.
+- The app loads Supabase JS v2 from esm.sh, so the browser needs internet access.
 
-## Required user setup
-1. Create a Supabase project.
-2. Enable email authentication and configure the GitHub Pages redirect URL.
-3. Run `supabase/migrations/001_private_pdf_storage.sql` in the Supabase SQL Editor.
-4. Provide the Project URL and publishable/anon key for frontend configuration. Never provide a service-role key, database password or secret key.
+## Security
+- The publishable key in `supabase-config.js` is intended for browser use. RLS and private Storage policies are required.
+- Never commit service-role/secret keys, database passwords or AI-provider secrets.
+- The SQL migration must be applied to the same Mumbai project configured in `supabase-config.js`.
 
-## Next code work after project setup
-- Add Supabase client initialization using only the public Project URL and publishable/anon key.
-- Add sign-in/sign-out and persistent session handling.
-- Upload the question and solution PDFs to the private bucket under `<user-id>/<document-id>/...`.
-- Insert a document metadata row only when both uploads succeed; implement cleanup/retry for partial failures.
-- Add a user's document list and safe deletion flow.
-- Verify access isolation with two separate accounts before enabling the feature.
+## Next steps
+1. Review and merge this PR into `feat/upsc-edge-dashboard`.
+2. Verify the Auth redirect allowlist.
+3. Deploy the dashboard branch to GitHub Pages.
+4. Test account creation, email confirmation, sign-in, upload, listing, signed downloads and deletion.
+5. Test isolation with a second account before relying on the storage.
 
-## Existing product requirements retained
-- Use the uploaded solution PDF as the primary source for correct answers and explanations.
-- Flag uncertain answer-key matches for manual review.
-- Do not include AIR, percentile or cohort averages in reports.
-- Post-test reports should show overall counts, score, accuracy, subject-wise performance and four-section analysis for each question.
-
-## Validation
-- SQL and browser integration have not been run against a live Supabase project.
-- Automated repository tests and Prettier checks have not been run in this environment.
+## Product requirements retained
+- Uploaded solution PDF remains the primary source for answers and explanations in the later extraction workflow.
+- Ambiguous or missing answer matches must be flagged for manual review.
+- No AIR, percentile or cohort averages in personal performance reports.
