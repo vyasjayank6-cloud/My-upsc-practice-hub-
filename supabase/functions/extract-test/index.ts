@@ -96,7 +96,11 @@ Deno.serve(async (request) => {
   if (docError) {
     console.error("Document lookup failed:", docError.message, docError.code);
     return json(
-      { error: "Could not look up the saved test document.", detail: docError.message, code: docError.code },
+      {
+        error: "Could not look up the saved test document.",
+        detail: docError.message,
+        code: docError.code,
+      },
       500,
     );
   }
