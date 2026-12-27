@@ -112,12 +112,23 @@ async function loadDocuments() {
         });
       extract.disabled = false;
       if (extractionError || extraction?.error) {
-        status(
-          "documents-status",
-          "Extraction failed: " +
-            (extractionError?.message || extraction.error),
-          true,
-        );
+        let detail =
+          extraction?.detail || extraction?.error || extractionError?.message;
+        if (extractionError?.context) {
+          try {
+            const responseBody = await extractionError.context.clone().json();
+            detail = [
+              responseBody.error,
+              responseBody.detail,
+              responseBody.code ? "Code: " + responseBody.code : "",
+            ]
+              .filter(Boolean)
+              .join(" — ");
+          } catch {
+            // Keep the SDK message when the response body is not JSON.
+          }
+        }
+        status("documents-status", "Extraction failed: " + detail, true);
         return;
       }
       $("review-document-id").value = doc.id;
