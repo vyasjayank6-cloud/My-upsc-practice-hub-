@@ -414,35 +414,32 @@
     <section class="panel hidden" id="documents-panel">
       <h2>Your saved test documents</h2>
       <div id="documents-list"></div>
-      
+
       <section id="review-panel" class="panel hidden">
-        
         <h2>Extracted questions — review workspace</h2>
-        
+
         <p id="review-count" class="hint"></p>
-         <input id="review-document-id" type="hidden" />
-        <label for="review-json">Extracted question data (editable JSON)</label
-        >
+        <input id="review-document-id" type="hidden" />
+        <label for="review-json">Extracted question data (editable JSON)</label>
         <textarea id="review-json" rows="18" spellcheck="false"></textarea>
         <p class="hint">
           Check every question, option, answer and explanation against your
           PDFs. Items marked review_required need particular attention. Saving
           corrections does not approve questions.
         </p>
-        
+
         <div class="actions">
           <button class="primary" id="save-review" type="button">
             Save corrections
           </button>
         </div>
-        
+
         <p
           id="review-status"
           class="status"
           role="status"
           aria-live="polite"
         ></p>
-        
       </section>
       <p
         id="documents-status"
