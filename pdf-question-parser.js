@@ -7,7 +7,7 @@ export function parseMcqText(source) {
     .filter(Boolean);
   const starts = [];
   lines.forEach((line, index) => {
-    const match = line.match(/^(\d+)[.)]\s*(.+)$/);
+    const match = line.match(/^(\d+)[.)]\s*(.*)$/);
     if (match) starts.push({ index, number: Number(match[1]) });
   });
   const questions = [];
@@ -18,7 +18,7 @@ export function parseMcqText(source) {
     const options = [];
     let active = -1;
     for (const line of block) {
-      const option = line.match(/^(?:\(([A-D])\)|([A-D])[.)])\s*(.*)$/i);
+      const option = line.match(/^(?:\(([A-D])\)|([A-D])[).:])\s*(.*)$/i);
       if (option) {
         active = (option[1] || option[2]).toUpperCase().charCodeAt(0) - 65;
         options[active] = option[3].trim();
@@ -32,7 +32,7 @@ export function parseMcqText(source) {
       questions.push({
         id: "q" + start.number,
         number: start.number,
-        question: stemLines.join(" ").replace(/^\d+[.)]\s*/, ""),
+        question: stemLines.join(" ").replace(/^\d+[.)]\s*/, "").trim(),
         options: ["A", "B", "C", "D"].map((letter, i) => options[i] || ""),
         correct: "",
       });
