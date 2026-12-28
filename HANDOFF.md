@@ -1,29 +1,22 @@
-# Handoff — UPSC EDGE AI extraction integration
+# Handoff — Full-length browser OMR test
 
-## Current verified state
-- Supabase migration 001 and migration 002 have been applied by the owner.
-- Private paired PDF uploads and authenticated document listing were tested successfully.
-- The `extract-test` Edge Function is deployed through GitHub Actions.
-- PR #8 updated the browser UI to display JSON error details and removed the stale "AI extraction is not connected" message.
+## Implemented in this PR
+- PDF.js extracts selectable text locally in the browser; this OMR workflow makes no OpenAI/API calls.
+- The deterministic parser supports 100+ questions without a fixed 100-question cap, including question numbers with more than three digits, wrapped stems and common A–D label styles.
+- Review allows correction of extracted question text/options and requires a correct answer for every question before starting.
+- Exam mode shows one question at a time with previous/next navigation, a numbered question palette, clear response and mark-for-review controls.
+- The duration is configurable (120 minutes by default); the test submits automatically when the timer reaches zero.
+- Results contain only correct, incorrect and unattempted totals plus each question's status and answer comparison.
+- The PDF upload page links directly to the free OMR builder. The separate legacy extraction action is labelled as paid AI extraction.
 
-## This hardening change
-- Reads current Supabase runtime keys from `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS`, default entry, with fallback to legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
-- Adds structured failure stages: `document_lookup`, `pdf_download`, `openai_file_upload`, `openai_response`, and `save_extraction`.
-- Handles best-effort OpenAI file cleanup so network errors during deletion do not override an otherwise successful extraction.
+## Known limitations
+- Scanned/image-only PDFs are not supported; PDFs must contain selectable text.
+- Parsing is deterministic and layout-dependent. Review every extracted question and option before starting.
+- The solution PDF is not parsed in this version. The correct answer must be entered manually for each question.
+- PDF.js is loaded from cdnjs, so an internet connection is required to load the library. The OMR extraction itself has no API charge.
+- A real 100-question PDF from the user's saved cloud documents was not available to this branch's automated tests. Mobile use with that exact PDF still needs a live user-side smoke test.
 
-## Required live verification
-1. Confirm GitHub Actions CI passes and the automatic deploy workflow succeeds after merge.
-2. Reload `upload.html` on the phone. The notice should say AI extraction is available.
-3. Retry the existing saved document pair. Do not upload duplicates.
-4. If the invocation still fails, the UI now reports the exact stage, error message and available error code. Use that response to continue diagnosis.
-
-## Current limitations
-- Question review is editable JSON, not yet a per-question visual editor.
-- Questions remain unapproved until manually reviewed. Approval controls, test generation, timed attempts and performance reports are not yet implemented.
-- OCR and extraction accuracy require validation against varied PDF layouts.
-- OpenAI temporary-file deletion is best-effort; confirm current provider retention terms before treating this as production-grade.
-
-## Security
-- `OPENAI_API_KEY` remains in Supabase Edge Function Secrets only.
-- Supabase project secret API key is obtained from the Supabase runtime, never stored in GitHub or browser code.
-- Keep the storage bucket private and RLS enabled.
+## Automated validation
+- `npm test` runs the existing engine suite and parser regression tests, including a 100-question fixture.
+- `npm run format:check` checks repository formatting.
+- `npm run lint:content` checks the existing content library.

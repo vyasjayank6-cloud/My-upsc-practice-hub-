@@ -1,0 +1,336 @@
+import { parseMcqText } from "./pdf-question-parser.js";
+
+const $ = (id) => document.getElementById(id);
+let questions = [];
+let responses = [];
+let markedForReview = new Set();
+let currentIndex = 0;
+let remainingSeconds = 0;
+let timerHandle = null;
+let submitted = false;
+
+async function readPdf(file) {
+  const pdfjs =
+    await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+  const pdf = await pdfjs.getDocument({
+    data: new Uint8Array(await file.arrayBuffer()),
+  }).promise;
+  const pages = [];
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    let line = "";
+    let lines = [];
+    let lastY = null;
+    for (const item of content.items) {
+      if (!("str" in item)) continue;
+      const y = item.transform?.[5];
+      if (lastY !== null && Math.abs(y - lastY) > 3) {
+        if (line.trim()) lines.push(line.trim());
+        line = "";
+      }
+      line += item.str + " ";
+      lastY = y;
+    }
+    if (line.trim()) lines.push(line.trim());
+    pages.push(lines.join("\n"));
+  }
+  return pages.join("\n");
+}
+
+function renderEditor() {
+  const host = $("editor");
+  host.replaceChildren();
+  $("review-count").textContent =
+    questions.length +
+    " questions detected. Review each question and its four options.";
+  questions.forEach((question, index) => {
+    const card = document.createElement("article");
+    card.className = "q";
+    const heading = document.createElement("strong");
+    heading.textContent = "Question " + (index + 1);
+    card.append(heading);
+    const stem = document.createElement("textarea");
+    stem.value = question.question;
+    stem.setAttribute("aria-label", "Question " + (index + 1) + " text");
+    stem.addEventListener("change", () => {
+      question.question = stem.value.trim();
+    });
+    card.append(stem);
+    question.options.forEach((value, optionIndex) => {
+      const label = document.createElement("label");
+      label.textContent = ["A", "B", "C", "D"][optionIndex] + " option";
+      const field = document.createElement("input");
+      field.value = value;
+      field.setAttribute(
+        "aria-label",
+        label.textContent + " for question " + (index + 1),
+      );
+      field.addEventListener("change", () => {
+        question.options[optionIndex] = field.value.trim();
+      });
+      label.append(field);
+      card.append(label);
+    });
+    const answerLabel = document.createElement("label");
+    answerLabel.textContent = "Correct answer";
+    const select = document.createElement("select");
+    select.innerHTML =
+      '<option value="">Choose correct answer</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';
+    select.value = question.correct;
+    select.addEventListener("change", () => {
+      question.correct = select.value;
+    });
+    answerLabel.append(select);
+    card.append(answerLabel);
+    host.append(card);
+  });
+}
+
+function renderQuestion() {
+  const question = questions[currentIndex];
+  const host = $("question-area");
+  host.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent =
+    "Question " + (currentIndex + 1) + " of " + questions.length;
+  host.append(heading);
+  const stem = document.createElement("p");
+  stem.textContent = question.question;
+  stem.style.color = "#172033";
+  host.append(stem);
+  question.options.forEach((optionText, optionIndex) => {
+    const letter = ["A", "B", "C", "D"][optionIndex];
+    const label = document.createElement("label");
+    label.className = "option";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "current-answer";
+    radio.value = letter;
+    radio.checked = responses[currentIndex] === letter;
+    radio.addEventListener("change", () => {
+      responses[currentIndex] = letter;
+      renderProgress();
+      renderPalette();
+    });
+    const text = document.createElement("span");
+    text.textContent = letter + ". " + optionText;
+    label.append(radio, text);
+    host.append(label);
+  });
+  $("previous").disabled = currentIndex === 0;
+  $("next").disabled = currentIndex === questions.length - 1;
+  $("mark-review").textContent = markedForReview.has(currentIndex)
+    ? "Remove review mark"
+    : "Mark for review";
+  renderProgress();
+  renderPalette();
+}
+
+function renderProgress() {
+  const attempted = responses.filter(Boolean).length;
+  $("progress").textContent =
+    "Attempted: " +
+    attempted +
+    " / " +
+    questions.length +
+    " · Unattempted: " +
+    (questions.length - attempted);
+}
+
+function renderPalette() {
+  const host = $("navgrid");
+  host.replaceChildren();
+  questions.forEach((question, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "navbtn";
+    if (responses[index]) button.classList.add("answered");
+    if (markedForReview.has(index)) button.classList.add("review");
+    if (index === currentIndex) button.classList.add("current");
+    button.textContent = String(index + 1);
+    button.setAttribute("aria-label", "Go to question " + (index + 1));
+    button.addEventListener("click", () => {
+      currentIndex = index;
+      renderQuestion();
+    });
+    host.append(button);
+  });
+}
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  return (
+    String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0")
+  );
+}
+
+function updateTimer() {
+  $("timer").textContent = formatTime(remainingSeconds);
+  $("timer").classList.toggle("warning", remainingSeconds <= 300);
+  if (remainingSeconds <= 0) submitTest(true);
+}
+
+function startTimer(minutes) {
+  remainingSeconds = minutes * 60;
+  updateTimer();
+  timerHandle = setInterval(() => {
+    if (submitted) return;
+    remainingSeconds -= 1;
+    updateTimer();
+  }, 1000);
+}
+
+function submitTest(timeExpired = false) {
+  if (submitted) return;
+  const unanswered = responses.filter((answer) => !answer).length;
+  const message = timeExpired
+    ? "Time is over. Submit your test now?"
+    : "Submit the full test? " + unanswered + " question(s) are unattempted.";
+  if (!timeExpired && !window.confirm(message)) return;
+  submitted = true;
+  if (timerHandle) clearInterval(timerHandle);
+  const host = $("result-list");
+  host.replaceChildren();
+  let correct = 0;
+  let incorrect = 0;
+  let unattempted = 0;
+  questions.forEach((question, index) => {
+    const status = !responses[index]
+      ? "Unattempted"
+      : responses[index] === question.correct
+        ? "Correct"
+        : "Incorrect";
+    if (status === "Correct") correct += 1;
+    else if (status === "Incorrect") incorrect += 1;
+    else unattempted += 1;
+    const row = document.createElement("div");
+    row.className = "resultline";
+    const heading = document.createElement("strong");
+    heading.className = status.toLowerCase();
+    heading.textContent = "Q" + (index + 1) + " — " + status;
+    row.append(heading);
+    const detail = document.createElement("div");
+    detail.textContent =
+      "Your answer: " +
+      (responses[index] || "—") +
+      " | Correct answer: " +
+      question.correct;
+    row.append(detail);
+    host.append(row);
+  });
+  $("summary").textContent =
+    correct +
+    " correct · " +
+    incorrect +
+    " incorrect · " +
+    unattempted +
+    " unattempted";
+  $("exam").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+$("extract").addEventListener("click", async () => {
+  const file = $("pdf").files[0];
+  if (!file) {
+    $("extract-status").textContent = "Choose a PDF first.";
+    return;
+  }
+  $("extract").disabled = true;
+  $("extract-status").textContent = "Reading selectable text in this browser…";
+  try {
+    const extractedText = await readPdf(file);
+    if (!extractedText.trim())
+      throw new Error(
+        "No selectable text was found. This may be a scanned PDF.",
+      );
+    questions = parseMcqText(extractedText);
+    if (!questions.length)
+      throw new Error(
+        "No numbered MCQs with A–D options were detected. This PDF layout may need a different parser.",
+      );
+    const incomplete = questions.filter((question) =>
+      question.options.some((option) => !option.trim()),
+    );
+    if (incomplete.length) {
+      $("extract-status").textContent =
+        questions.length +
+        " question blocks detected, but " +
+        incomplete.length +
+        " have missing options. Review and complete them before starting.";
+    } else {
+      $("extract-status").textContent =
+        questions.length + " questions detected. Please review them.";
+    }
+    renderEditor();
+    $("review").classList.remove("hidden");
+    $("review").scrollIntoView({ behavior: "smooth" });
+  } catch (error) {
+    $("extract-status").textContent =
+      error.message || "Could not read this PDF.";
+  } finally {
+    $("extract").disabled = false;
+  }
+});
+
+$("begin").addEventListener("click", () => {
+  const duration = Number($("duration").value);
+  if (
+    !questions.length ||
+    questions.some(
+      (question) =>
+        !question.question.trim() ||
+        question.options.length !== 4 ||
+        question.options.some((option) => !option.trim()) ||
+        !question.correct,
+    )
+  ) {
+    $("review-status").textContent =
+      "Check every question, all four options and its correct answer before starting.";
+    return;
+  }
+  if (!Number.isInteger(duration) || duration < 1 || duration > 600) {
+    $("review-status").textContent =
+      "Enter a test duration between 1 and 600 minutes.";
+    return;
+  }
+  responses = questions.map(() => "");
+  markedForReview = new Set();
+  currentIndex = 0;
+  submitted = false;
+  $("exam-title").textContent =
+    $("testname").value.trim() || "Full-Length OMR Test";
+  $("review").classList.add("hidden");
+  $("exam").classList.remove("hidden");
+  renderQuestion();
+  startTimer(duration);
+  $("exam").scrollIntoView({ behavior: "smooth" });
+});
+
+$("previous").addEventListener("click", () => {
+  if (currentIndex > 0) {
+    currentIndex -= 1;
+    renderQuestion();
+  }
+});
+$("next").addEventListener("click", () => {
+  if (currentIndex < questions.length - 1) {
+    currentIndex += 1;
+    renderQuestion();
+  }
+});
+$("clear").addEventListener("click", () => {
+  responses[currentIndex] = "";
+  renderQuestion();
+});
+$("mark-review").addEventListener("click", () => {
+  if (markedForReview.has(currentIndex)) markedForReview.delete(currentIndex);
+  else markedForReview.add(currentIndex);
+  renderQuestion();
+});
+$("submit").addEventListener("click", () => submitTest(false));
+$("again").addEventListener("click", () => window.location.reload());
