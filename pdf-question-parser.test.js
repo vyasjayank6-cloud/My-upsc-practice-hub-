@@ -63,6 +63,27 @@ test("joins wrapped question stems and option text", () => {
   );
 });
 
+test("supports question numbers and stems split across lines", () => {
+  const source = [
+    "1.",
+    "Which statement is correct?",
+    "(A) First option",
+    "B: Second option",
+    "C) Third option",
+    "D. Fourth option",
+  ].join("\n");
+  const questions = parseMcqText(source);
+
+  assert.equal(questions.length, 1);
+  assert.equal(questions[0].question, "Which statement is correct?");
+  assert.deepEqual(questions[0].options, [
+    "First option",
+    "Second option",
+    "Third option",
+    "Fourth option",
+  ]);
+});
+
 test("ignores numbered text that does not contain MCQ options", () => {
   const questions = parseMcqText(
     ["1. A heading without answer choices", "2. Another heading"].join("\n"),
