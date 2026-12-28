@@ -7,7 +7,7 @@ export function parseMcqText(source) {
     .filter(Boolean);
   const starts = [];
   lines.forEach((line, index) => {
-    const match = line.match(/^(\d{1,3})[.)]\s*(.+)$/);
+    const match = line.match(/^(\d+)[.)]\s*(.+)$/);
     if (match) starts.push({ index, number: Number(match[1]) });
   });
   const questions = [];
@@ -32,7 +32,7 @@ export function parseMcqText(source) {
       questions.push({
         id: "q" + start.number,
         number: start.number,
-        question: stemLines.join(" ").replace(/^\d{1,3}[.)]\s*/, ""),
+        question: stemLines.join(" ").replace(/^\d+[.)]\s*/, ""),
         options: ["A", "B", "C", "D"].map((letter, i) => options[i] || ""),
         correct: "",
       });
