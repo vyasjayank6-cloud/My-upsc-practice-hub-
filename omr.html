@@ -128,9 +128,43 @@
         align-items: flex-start;
         margin: 10px 0;
       }
+      .option {
+        position: relative;
+        align-items: center;
+        padding: 9px 10px;
+        border: 1px solid #d7deea;
+        border-radius: 10px;
+        cursor: pointer;
+      }
       .option input {
-        width: auto;
-        margin-top: 5px;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .bubble {
+        display: inline-flex;
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #66758c;
+        border-radius: 50%;
+        font-weight: 800;
+        background: #fff;
+      }
+      .option.selected {
+        border-color: #2457c5;
+        background: #eef3ff;
+      }
+      .option.selected .bubble {
+        color: #fff;
+        background: #2457c5;
+        border-color: #2457c5;
+      }
+      .option:focus-within {
+        outline: 3px solid #9bb8f4;
       }
       .toolbar {
         display: flex;
@@ -229,10 +263,16 @@
       <section class="panel hidden" id="review">
         <h2>2. Review extracted questions and answer key</h2>
         <p>
-          Check all extracted questions and options. Enter the correct answer
-          for every question before starting. The answer key is entered manually
-          in this version.
+          Check all extracted questions and options. You can upload a solution
+          PDF to fill the answer key automatically when its answers use a
+          supported numbered format. Always verify the detected answers.
         </p>
+        <label for="solution-pdf">Solution / answer-key PDF (optional)</label>
+        <input id="solution-pdf" type="file" accept="application/pdf,.pdf" />
+        <div class="actions">
+          <button id="extract-key">Read solution PDF answer key</button>
+        </div>
+        <p class="status" id="solution-status" role="status"></p>
         <p id="review-count"></p>
         <div id="editor"></div>
         <div class="actions">
