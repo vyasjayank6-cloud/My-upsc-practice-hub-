@@ -1,3 +1,11 @@
+## UPSC EDGE — Full-length browser OMR test
+
+- Expanded the PDF-to-OMR flow for 100 or more questions without a fixed 100-question cap.
+- Added a one-question-at-a-time exam interface, previous/next navigation, answer palette, clear response and mark-for-review controls.
+- Added a configurable countdown timer (120 minutes by default) and automatic submission when time expires.
+- Kept the result screen limited to per-question Correct, Incorrect or Unattempted status and the three totals.
+- PDF extraction remains local and free; selectable-text PDFs and manual answer-key entry are still required.
+
 ## UPSC EDGE — AI PDF extraction integration hardening
 
 - Updated the Edge Function to read Supabase's current publishable/secret key maps, with legacy-key fallback.
