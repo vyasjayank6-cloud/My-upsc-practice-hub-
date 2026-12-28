@@ -369,9 +369,16 @@
         </section>
 
         <div class="notice info">
+          <strong>Free full-length OMR test:</strong>
+          <a href="./omr.html">Open the browser-based OMR builder</a> to upload
+          a selectable-text question paper and create a test without OpenAI API
+          credits.
+        </div>
+        <div class="notice info">
           <strong>Private cloud upload:</strong> Both PDFs will be stored in
-          your private UPSC EDGE account. AI extraction is available; extracted
-          questions must be reviewed before use.
+          your private UPSC EDGE account. The saved-document AI extraction
+          action uses a paid OpenAI API and is not required for the free OMR
+          builder.
         </div>
         <div class="notice warning">
           <strong>Privacy:</strong> Only your signed-in account can access its
@@ -398,7 +405,8 @@
             </button>
           </div>
           <p class="hint">
-            AI extraction and question review will be added in a later phase.
+            To create a free test from your question paper, open the
+            <a href="./omr.html">full-length OMR builder</a>.
           </p>
         </section>
       </form>
@@ -406,35 +414,35 @@
     <section class="panel hidden" id="documents-panel">
       <h2>Your saved test documents</h2>
       <div id="documents-list"></div>
-      \n
+      
       <section id="review-panel" class="panel hidden">
-        \n
+        
         <h2>Extracted questions — review workspace</h2>
-        \n
+        
         <p id="review-count" class="hint"></p>
-        \n <input id="review-document-id" type="hidden" />\n
+         <input id="review-document-id" type="hidden" />
         <label for="review-json">Extracted question data (editable JSON)</label
-        >\n
-        <textarea id="review-json" rows="18" spellcheck="false"></textarea>\n
+        >
+        <textarea id="review-json" rows="18" spellcheck="false"></textarea>
         <p class="hint">
           Check every question, option, answer and explanation against your
           PDFs. Items marked review_required need particular attention. Saving
           corrections does not approve questions.
         </p>
-        \n
+        
         <div class="actions">
           <button class="primary" id="save-review" type="button">
             Save corrections
           </button>
         </div>
-        \n
+        
         <p
           id="review-status"
           class="status"
           role="status"
           aria-live="polite"
         ></p>
-        \n
+        
       </section>
       <p
         id="documents-status"
