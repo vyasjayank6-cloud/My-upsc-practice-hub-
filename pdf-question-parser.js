@@ -1,6 +1,8 @@
 // Deterministic parser for selectable-text MCQ PDFs. No AI/API calls.
 export function parseMcqText(source) {
-  const lines = String(source || "").replace(/\r/g, "\n").split("\n")
+  const lines = String(source || "")
+    .replace(/\r/g, "\n")
+    .split("\n")
     .map((line) => line.replace(/[\t\u00a0]+/g, " ").trim())
     .filter(Boolean);
   const starts = [];

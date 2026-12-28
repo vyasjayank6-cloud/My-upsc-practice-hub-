@@ -1,73 +1,277 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>UPSC EDGE — Full-Length OMR Test</title>
-  <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa}
-    *{box-sizing:border-box}body{margin:0;padding:14px}.wrap{max-width:900px;margin:auto}
-    .top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 16px;border-bottom:1px solid #dfe5ef}
-    .brand{font-weight:850;letter-spacing:.06em}a{color:#2457c5;text-decoration:none}
-    .panel{background:#fff;border:1px solid #e0e6ef;border-radius:14px;padding:17px;margin:16px 0}
-    h1{font-size:clamp(1.5rem,5vw,2rem);margin:22px 0 4px}h2{font-size:1.1rem;margin:0 0 10px}
-    p{color:#5c687b;line-height:1.5}label{display:block;font-weight:650;margin:12px 0 5px}
-    input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033}
-    textarea{min-height:76px}button{font:inherit;font-weight:650;border:0;border-radius:9px;padding:10px 14px;background:#eaf0fa;color:#172033;cursor:pointer}
-    button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#2457c5;color:#fff}
-    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{min-height:1.5em;font-size:.9rem;color:#526176}
-    .notice{padding:12px;background:#eef3ff;border-radius:9px;color:#28477b}.hidden{display:none!important}
-    .q{border:1px solid #e0e6ef;border-radius:11px;padding:14px;margin:12px 0}
-    .option{display:flex;gap:9px;align-items:flex-start;margin:10px 0}.option input{width:auto;margin-top:5px}
-    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .timer{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums}.timer.warning{color:#b42332}
-    .navgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:12px}
-    .navbtn{padding:8px 0;border:1px solid #cbd5e1;background:#fff}.navbtn.answered{background:#e5f4eb;border-color:#8ac5a1}
-    .navbtn.current{outline:3px solid #2457c5}.navbtn.review{background:#fff0d7;border-color:#d6a84e}
-    .legend{font-size:.82rem;color:#5c687b}.resultline{padding:10px 0;border-bottom:1px solid #e5e9f0}
-    .correct{color:#137647}.incorrect{color:#b42332}.unattempted{color:#805a12}
-    @media(max-width:580px){body{padding:10px}.navgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
-  </style>
-</head>
-<body>
-<main class="wrap">
-  <header class="top"><span class="brand">UPSC EDGE</span><a href="./index.html">← Dashboard</a></header>
-  <h1>Full-length OMR test</h1>
-  <p>Upload a question paper, review the extracted questions and attempt the complete paper in exam mode.</p>
-  <div class="notice">Supports selectable-text PDFs with numbered questions and A–D options. There is no 100-question cap: the test can contain 100 or more detected questions. Scanned/image-only PDFs are not supported. Review the extraction before starting.</div>
-  <section class="panel" id="upload">
-    <h2>1. Upload question paper</h2>
-    <label for="pdf">Question paper PDF</label><input id="pdf" type="file" accept="application/pdf,.pdf">
-    <label for="testname">Test name</label><input id="testname" value="UPSC Prelims Full-Length Mock Test">
-    <label for="duration">Test duration (minutes)</label><input id="duration" type="number" min="1" max="600" value="120">
-    <div class="actions"><button class="primary" id="extract">Extract questions</button></div>
-    <p class="status" id="extract-status" role="status"></p>
-  </section>
-  <section class="panel hidden" id="review">
-    <h2>2. Review extracted questions and answer key</h2>
-    <p>Check all extracted questions and options. Enter the correct answer for every question before starting. The answer key is entered manually in this version.</p>
-    <p id="review-count"></p><div id="editor"></div>
-    <div class="actions"><button class="primary" id="begin">Start full-length test</button></div>
-    <p class="status" id="review-status"></p>
-  </section>
-  <section class="panel hidden" id="exam">
-    <div class="toolbar"><h2 id="exam-title">OMR Test</h2><div class="timer" id="timer" aria-live="off">120:00</div></div>
-    <p id="progress"></p><div id="question-area"></div>
-    <div class="actions">
-      <button id="previous">Previous</button><button id="clear">Clear response</button>
-      <button id="mark-review">Mark for review</button><button id="next">Next</button>
-    </div>
-    <h2 style="margin-top:22px">Question palette</h2>
-    <p class="legend">Blue outline: current · Green: answered · Amber: marked for review</p>
-    <div class="navgrid" id="navgrid"></div>
-    <div class="actions"><button class="primary" id="submit">Submit full test</button></div>
-    <p class="status" id="exam-status"></p>
-  </section>
-  <section class="panel hidden" id="result">
-    <h2>Result</h2><p id="summary"></p><div id="result-list"></div>
-    <div class="actions"><button class="primary" id="again">Create another test</button></div>
-  </section>
-</main>
-<script type="module" src="./omr.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>UPSC EDGE — Full-Length OMR Test</title>
+    <style>
+      :root {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: #172033;
+        background: #f4f6fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 14px;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: auto;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0 16px;
+        border-bottom: 1px solid #dfe5ef;
+      }
+      .brand {
+        font-weight: 850;
+        letter-spacing: 0.06em;
+      }
+      a {
+        color: #2457c5;
+        text-decoration: none;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid #e0e6ef;
+        border-radius: 14px;
+        padding: 17px;
+        margin: 16px 0;
+      }
+      h1 {
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        margin: 22px 0 4px;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 0 0 10px;
+      }
+      p {
+        color: #5c687b;
+        line-height: 1.5;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        margin: 12px 0 5px;
+      }
+      input,
+      textarea,
+      select {
+        font: inherit;
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #172033;
+      }
+      textarea {
+        min-height: 76px;
+      }
+      button {
+        font: inherit;
+        font-weight: 650;
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 14px;
+        background: #eaf0fa;
+        color: #172033;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: #2457c5;
+        color: #fff;
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .status {
+        min-height: 1.5em;
+        font-size: 0.9rem;
+        color: #526176;
+      }
+      .notice {
+        padding: 12px;
+        background: #eef3ff;
+        border-radius: 9px;
+        color: #28477b;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .q {
+        border: 1px solid #e0e6ef;
+        border-radius: 11px;
+        padding: 14px;
+        margin: 12px 0;
+      }
+      .option {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+        margin: 10px 0;
+      }
+      .option input {
+        width: auto;
+        margin-top: 5px;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .timer {
+        font-size: 1.2rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .timer.warning {
+        color: #b42332;
+      }
+      .navgrid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .navbtn {
+        padding: 8px 0;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+      }
+      .navbtn.answered {
+        background: #e5f4eb;
+        border-color: #8ac5a1;
+      }
+      .navbtn.current {
+        outline: 3px solid #2457c5;
+      }
+      .navbtn.review {
+        background: #fff0d7;
+        border-color: #d6a84e;
+      }
+      .legend {
+        font-size: 0.82rem;
+        color: #5c687b;
+      }
+      .resultline {
+        padding: 10px 0;
+        border-bottom: 1px solid #e5e9f0;
+      }
+      .correct {
+        color: #137647;
+      }
+      .incorrect {
+        color: #b42332;
+      }
+      .unattempted {
+        color: #805a12;
+      }
+      @media (max-width: 580px) {
+        body {
+          padding: 10px;
+        }
+        .navgrid {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <span class="brand">UPSC EDGE</span
+        ><a href="./index.html">← Dashboard</a>
+      </header>
+      <h1>Full-length OMR test</h1>
+      <p>
+        Upload a question paper, review the extracted questions and attempt the
+        complete paper in exam mode.
+      </p>
+      <div class="notice">
+        Supports selectable-text PDFs with numbered questions and A–D options.
+        There is no 100-question cap: the test can contain 100 or more detected
+        questions. Scanned/image-only PDFs are not supported. Review the
+        extraction before starting.
+      </div>
+      <section class="panel" id="upload">
+        <h2>1. Upload question paper</h2>
+        <label for="pdf">Question paper PDF</label
+        ><input id="pdf" type="file" accept="application/pdf,.pdf" />
+        <label for="testname">Test name</label
+        ><input id="testname" value="UPSC Prelims Full-Length Mock Test" />
+        <label for="duration">Test duration (minutes)</label
+        ><input id="duration" type="number" min="1" max="600" value="120" />
+        <div class="actions">
+          <button class="primary" id="extract">Extract questions</button>
+        </div>
+        <p class="status" id="extract-status" role="status"></p>
+      </section>
+      <section class="panel hidden" id="review">
+        <h2>2. Review extracted questions and answer key</h2>
+        <p>
+          Check all extracted questions and options. Enter the correct answer
+          for every question before starting. The answer key is entered manually
+          in this version.
+        </p>
+        <p id="review-count"></p>
+        <div id="editor"></div>
+        <div class="actions">
+          <button class="primary" id="begin">Start full-length test</button>
+        </div>
+        <p class="status" id="review-status"></p>
+      </section>
+      <section class="panel hidden" id="exam">
+        <div class="toolbar">
+          <h2 id="exam-title">OMR Test</h2>
+          <div class="timer" id="timer" aria-live="off">120:00</div>
+        </div>
+        <p id="progress"></p>
+        <div id="question-area"></div>
+        <div class="actions">
+          <button id="previous">Previous</button
+          ><button id="clear">Clear response</button>
+          <button id="mark-review">Mark for review</button
+          ><button id="next">Next</button>
+        </div>
+        <h2 style="margin-top: 22px">Question palette</h2>
+        <p class="legend">
+          Blue outline: current · Green: answered · Amber: marked for review
+        </p>
+        <div class="navgrid" id="navgrid"></div>
+        <div class="actions">
+          <button class="primary" id="submit">Submit full test</button>
+        </div>
+        <p class="status" id="exam-status"></p>
+      </section>
+      <section class="panel hidden" id="result">
+        <h2>Result</h2>
+        <p id="summary"></p>
+        <div id="result-list"></div>
+        <div class="actions">
+          <button class="primary" id="again">Create another test</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./omr.js"></script>
+  </body>
 </html>
