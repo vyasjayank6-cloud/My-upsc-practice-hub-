@@ -1,3 +1,9 @@
+## UPSC EDGE — Show OMR bubbles during question review
+
+- Fixed the review screen so each editable A–D option has a visible circular letter bubble, matching the exam screen.
+- Kept option letters as plain A, B, C and D inside circles (not bracketed labels).
+- Preserved the editable option text fields and the selected-answer bubble behavior in exam mode.
+
 ## UPSC EDGE — OMR answer bubbles and solution PDF
 
 - Added visible circular A–D bubbles for each answer option in exam mode, with a clear selected state and keyboard focus support.

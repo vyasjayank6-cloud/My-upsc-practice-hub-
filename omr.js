@@ -60,19 +60,23 @@ function renderEditor() {
     });
     card.append(stem);
     question.options.forEach((value, optionIndex) => {
-      const label = document.createElement("label");
-      label.textContent = ["A", "B", "C", "D"][optionIndex] + " option";
+      const row = document.createElement("div");
+      row.className = "review-option";
+      const letter = ["A", "B", "C", "D"][optionIndex];
+      const bubble = document.createElement("span");
+      bubble.className = "bubble";
+      bubble.textContent = letter;
       const field = document.createElement("input");
       field.value = value;
       field.setAttribute(
         "aria-label",
-        label.textContent + " for question " + (index + 1),
+        letter + " option for question " + (index + 1),
       );
       field.addEventListener("change", () => {
         question.options[optionIndex] = field.value.trim();
       });
-      label.append(field);
-      card.append(label);
+      row.append(bubble, field);
+      card.append(row);
     });
     const answerLabel = document.createElement("label");
     answerLabel.textContent = "Correct answer";
