@@ -1,19 +1,22 @@
 # Handoff — Full-length browser OMR test
 
-## Completed in this PR
-- PDF.js extracts selectable text in the browser; no paid AI API is called.
-- The parser and review workflow support 100+ question papers; there is no 100-question cap.
-- Exam mode displays one question at a time with a numbered question palette, previous/next navigation, clear response and mark-for-review controls.
-- Test duration is configurable, defaults to 120 minutes, and submits automatically at zero.
-- Results show only correct, incorrect and unattempted counts plus each question status and answer comparison.
+## Implemented in this PR
+- PDF.js extracts selectable text locally in the browser; this OMR workflow makes no OpenAI/API calls.
+- The deterministic parser supports 100+ questions without a fixed 100-question cap, including question numbers with more than three digits, wrapped stems and common A–D label styles.
+- Review allows correction of extracted question text/options and requires a correct answer for every question before starting.
+- Exam mode shows one question at a time with previous/next navigation, a numbered question palette, clear response and mark-for-review controls.
+- The duration is configurable (120 minutes by default); the test submits automatically when the timer reaches zero.
+- Results contain only correct, incorrect and unattempted totals plus each question's status and answer comparison.
+- The PDF upload page links directly to the free OMR builder. The separate legacy extraction action is labelled as paid AI extraction.
 
-## Limitations to verify
-- Scanned/image-only PDFs are not supported.
-- The deterministic parser expects numbered questions and A–D options. Review all extracted content before starting.
-- The correct answer for every question must be entered manually; the paired solution PDF is not parsed in this version.
-- PDF.js is loaded from cdnjs, so internet access is required to load the library. There is no AI API charge.
+## Known limitations
+- Scanned/image-only PDFs are not supported; PDFs must contain selectable text.
+- Parsing is deterministic and layout-dependent. Review every extracted question and option before starting.
+- The solution PDF is not parsed in this version. The correct answer must be entered manually for each question.
+- PDF.js is loaded from cdnjs, so an internet connection is required to load the library. The OMR extraction itself has no API charge.
+- A real 100-question PDF from the user's saved cloud documents was not available to this branch's automated tests. Mobile use with that exact PDF still needs a live user-side smoke test.
 
-## Validation
-- Run `node --test openquizzer.test.js`, `npm run format:check`, and `npm run lint:content` in CI before merge.
-- Manually test a 100-question selectable-text PDF on mobile and confirm question palette navigation, timer expiry and minimal results.
-
+## Automated validation
+- `npm test` runs the existing engine suite and parser regression tests, including a 100-question fixture.
+- `npm run format:check` checks repository formatting.
+- `npm run lint:content` checks the existing content library.
