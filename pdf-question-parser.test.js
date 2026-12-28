@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseMcqText } from "./pdf-question-parser.js";
+import { parseAnswerKeyText, parseMcqText } from "./pdf-question-parser.js";
 
 function questionBlock(number) {
   return [
@@ -90,4 +90,26 @@ test("ignores numbered text that does not contain MCQ options", () => {
   );
 
   assert.deepEqual(questions, []);
+});
+
+
+test("extracts numbered answers from common solution PDF formats", () => {
+  const answers = parseAnswerKeyText(
+    ["1. A", "Q2: (b)", "Question 3 - C", "4 D", "5: (a)."].join("\n"),
+  );
+
+  assert.equal(answers.size, 5);
+  assert.equal(answers.get(1), "A");
+  assert.equal(answers.get(2), "B");
+  assert.equal(answers.get(3), "C");
+  assert.equal(answers.get(4), "D");
+  assert.equal(answers.get(5), "A");
+});
+
+test("ignores unnumbered and unsupported answer-key lines", () => {
+  const answers = parseAnswerKeyText(
+    ["Answer Key", "A", "Q6: E", "Explanation: 7 is B"].join("\n"),
+  );
+
+  assert.equal(answers.size, 0);
 });
