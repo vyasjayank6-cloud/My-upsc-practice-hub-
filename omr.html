@@ -142,7 +142,13 @@
         height: 1px;
         opacity: 0;
       }
-      .bubble {
+      .review-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .review-option .bubble {
         display: inline-flex;
         flex: 0 0 34px;
         width: 34px;
@@ -162,6 +168,13 @@
         color: #fff;
         background: #2457c5;
         border-color: #2457c5;
+      }
+      .review-option .bubble {
+        flex: 0 0 34px;
+      }
+      .review-option input {
+        flex: 1;
+        min-width: 0;
       }
       .option:focus-within {
         outline: 3px solid #9bb8f4;
