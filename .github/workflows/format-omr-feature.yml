@@ -27,7 +27,7 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npx prettier --write index.html omr.html omr.js pdf-question-parser.js pdf-question-parser.test.js package.json
+      - run: npx prettier --write index.html omr.html omr.js pdf-question-parser.js pdf-question-parser.test.js package.json upload.html supabase-app.js upload.html supabase-app.js
 
       - name: Commit formatting changes
         run: |
