@@ -92,7 +92,6 @@ test("ignores numbered text that does not contain MCQ options", () => {
   assert.deepEqual(questions, []);
 });
 
-
 test("extracts numbered answers from common solution PDF formats", () => {
   const answers = parseAnswerKeyText(
     ["1. A", "Q2: (b)", "Question 3 - C", "4 D", "5: (a)."].join("\n"),

@@ -44,7 +44,6 @@ export function parseMcqText(source) {
   return questions;
 }
 
-
 // Parse common numbered answer-key lines such as "1. A", "Q1: B" or "1 - (C)".
 export function parseAnswerKeyText(source) {
   const answers = new Map();
