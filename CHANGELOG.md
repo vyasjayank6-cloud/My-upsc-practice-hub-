@@ -1,3 +1,11 @@
+## UPSC EDGE — OMR answer bubbles and solution PDF
+
+- Added visible circular A–D bubbles for each answer option in exam mode, with a clear selected state and keyboard focus support.
+- Added an optional solution PDF input in the review stage.
+- Added local selectable-text answer-key extraction for common numbered formats such as "1. A", "Q2: B", and "3 - C".
+- Matched detected answers by question number, left unmatched answers for manual entry, and prompted the user to verify all automatically detected answers.
+- Added parser regression tests for supported answer-key formats and unsupported lines.
+
 ## UPSC EDGE — Full-length browser OMR test
 
 - Added a free PDF-to-OMR flow that extracts selectable text in the browser with PDF.js; it does not call the paid OpenAI API.
