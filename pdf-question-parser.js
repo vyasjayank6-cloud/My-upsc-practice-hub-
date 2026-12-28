@@ -32,7 +32,10 @@ export function parseMcqText(source) {
       questions.push({
         id: "q" + start.number,
         number: start.number,
-        question: stemLines.join(" ").replace(/^\d+[.)]\s*/, "").trim(),
+        question: stemLines
+          .join(" ")
+          .replace(/^\d+[.)]\s*/, "")
+          .trim(),
         options: ["A", "B", "C", "D"].map((letter, i) => options[i] || ""),
         correct: "",
       });
