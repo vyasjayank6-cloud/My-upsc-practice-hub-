@@ -102,10 +102,10 @@ async function loadDocuments() {
     const extract = document.createElement("button");
     extract.type = "button";
     extract.className = "secondary";
-    extract.textContent = "Extract questions";
+    extract.textContent = "AI extraction (paid API)";
     extract.addEventListener("click", async () => {
       extract.disabled = true;
-      status("documents-status", "Reading both PDFs and extracting questions…");
+      status("documents-status", "Running paid OpenAI extraction…");
       const { data: extraction, error: extractionError } =
         await supabase.functions.invoke("extract-test", {
           body: { documentId: doc.id },
