@@ -1,29 +1,19 @@
-# Handoff — UPSC EDGE AI extraction integration
+# Handoff — Full-length browser OMR test
 
-## Current verified state
-- Supabase migration 001 and migration 002 have been applied by the owner.
-- Private paired PDF uploads and authenticated document listing were tested successfully.
-- The `extract-test` Edge Function is deployed through GitHub Actions.
-- PR #8 updated the browser UI to display JSON error details and removed the stale "AI extraction is not connected" message.
+## Completed in this PR
+- PDF.js extracts selectable text in the browser; no paid AI API is called.
+- The parser and review workflow support 100+ question papers; there is no 100-question cap.
+- Exam mode displays one question at a time with a numbered question palette, previous/next navigation, clear response and mark-for-review controls.
+- Test duration is configurable, defaults to 120 minutes, and submits automatically at zero.
+- Results show only correct, incorrect and unattempted counts plus each question status and answer comparison.
 
-## This hardening change
-- Reads current Supabase runtime keys from `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS`, default entry, with fallback to legacy `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
-- Adds structured failure stages: `document_lookup`, `pdf_download`, `openai_file_upload`, `openai_response`, and `save_extraction`.
-- Handles best-effort OpenAI file cleanup so network errors during deletion do not override an otherwise successful extraction.
+## Limitations to verify
+- Scanned/image-only PDFs are not supported.
+- The deterministic parser expects numbered questions and A–D options. Review all extracted content before starting.
+- The correct answer for every question must be entered manually; the paired solution PDF is not parsed in this version.
+- PDF.js is loaded from cdnjs, so internet access is required to load the library. There is no AI API charge.
 
-## Required live verification
-1. Confirm GitHub Actions CI passes and the automatic deploy workflow succeeds after merge.
-2. Reload `upload.html` on the phone. The notice should say AI extraction is available.
-3. Retry the existing saved document pair. Do not upload duplicates.
-4. If the invocation still fails, the UI now reports the exact stage, error message and available error code. Use that response to continue diagnosis.
+## Validation
+- Run `node --test openquizzer.test.js`, `npm run format:check`, and `npm run lint:content` in CI before merge.
+- Manually test a 100-question selectable-text PDF on mobile and confirm question palette navigation, timer expiry and minimal results.
 
-## Current limitations
-- Question review is editable JSON, not yet a per-question visual editor.
-- Questions remain unapproved until manually reviewed. Approval controls, test generation, timed attempts and performance reports are not yet implemented.
-- OCR and extraction accuracy require validation against varied PDF layouts.
-- OpenAI temporary-file deletion is best-effort; confirm current provider retention terms before treating this as production-grade.
-
-## Security
-- `OPENAI_API_KEY` remains in Supabase Edge Function Secrets only.
-- Supabase project secret API key is obtained from the Supabase runtime, never stored in GitHub or browser code.
-- Keep the storage bucket private and RLS enabled.
