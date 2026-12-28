@@ -113,6 +113,7 @@ function renderQuestion() {
     radio.checked = responses[currentIndex] === letter;
     radio.addEventListener("change", () => {
       responses[currentIndex] = letter;
+      label.classList.add("selected");
       renderProgress();
       renderPalette();
     });
