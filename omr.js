@@ -1,4 +1,4 @@
-import { parseMcqText } from "./pdf-question-parser.js";
+import { parseAnswerKeyText, parseMcqText } from "./pdf-question-parser.js";
 
 const $ = (id) => document.getElementById(id);
 let questions = [];
@@ -105,6 +105,7 @@ function renderQuestion() {
     const letter = ["A", "B", "C", "D"][optionIndex];
     const label = document.createElement("label");
     label.className = "option";
+    if (responses[currentIndex] === letter) label.classList.add("selected");
     const radio = document.createElement("input");
     radio.type = "radio";
     radio.name = "current-answer";
@@ -115,9 +116,12 @@ function renderQuestion() {
       renderProgress();
       renderPalette();
     });
+    const bubble = document.createElement("span");
+    bubble.className = "bubble";
+    bubble.textContent = letter;
     const text = document.createElement("span");
-    text.textContent = letter + ". " + optionText;
-    label.append(radio, text);
+    text.textContent = optionText;
+    label.append(radio, bubble, text);
     host.append(label);
   });
   $("previous").disabled = currentIndex === 0;
@@ -233,6 +237,48 @@ function submitTest(timeExpired = false) {
   $("result").classList.remove("hidden");
   $("result").scrollIntoView({ behavior: "smooth" });
 }
+
+$("extract-key").addEventListener("click", async () => {
+  const file = $("solution-pdf").files[0];
+  if (!file) {
+    $("solution-status").textContent = "Choose a solution PDF first.";
+    return;
+  }
+  $("extract-key").disabled = true;
+  $("solution-status").textContent = "Reading the solution PDF…";
+  try {
+    const solutionText = await readPdf(file);
+    if (!solutionText.trim()) {
+      throw new Error("No selectable text was found in the solution PDF.");
+    }
+    const answerKey = parseAnswerKeyText(solutionText);
+    if (!answerKey.size) {
+      throw new Error(
+        "No supported numbered answers were detected. Enter the answer key manually.",
+      );
+    }
+    let matched = 0;
+    questions.forEach((question) => {
+      const answer = answerKey.get(Number(question.number));
+      if (answer) {
+        question.correct = answer;
+        matched += 1;
+      }
+    });
+    renderEditor();
+    const missing = questions.length - matched;
+    $("solution-status").textContent =
+      matched +
+      " answer(s) matched to your questions. " +
+      missing +
+      " question(s) still need a manually entered answer. Verify every detected answer before starting.";
+  } catch (error) {
+    $("solution-status").textContent =
+      error.message || "Could not read the solution PDF.";
+  } finally {
+    $("extract-key").disabled = false;
+  }
+});
 
 $("extract").addEventListener("click", async () => {
   const file = $("pdf").files[0];
