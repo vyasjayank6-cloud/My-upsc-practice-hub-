@@ -43,3 +43,26 @@ export function parseMcqText(source) {
   });
   return questions;
 }
+
+
+// Parse common numbered answer-key lines such as "1. A", "Q1: B" or "1 - (C)".
+export function parseAnswerKeyText(source) {
+  const answers = new Map();
+  const lines = String(source || "")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[\t\u00a0]+/g, " ").trim())
+    .filter(Boolean);
+
+  for (const line of lines) {
+    const match =
+      line.match(
+        /^(?:Q(?:uestion)?\s*)?(\d{1,4})\s*[).:=-]\s*\(?([A-D])\)?\.?$/i,
+      ) || line.match(/^(\d{1,4})\s+\(?([A-D])\)?\.?$/i);
+    if (match) {
+      answers.set(Number(match[1]), match[2].toUpperCase());
+    }
+  }
+
+  return answers;
+}
