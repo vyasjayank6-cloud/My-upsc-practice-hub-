@@ -53,8 +53,14 @@ test("joins wrapped question stems and option text", () => {
   const questions = parseMcqText(source);
 
   assert.equal(questions.length, 1);
-  assert.equal(questions[0].question, "Which of the following statements is correct?");
-  assert.equal(questions[0].options[0], "First part of the first option continued on the next line");
+  assert.equal(
+    questions[0].question,
+    "Which of the following statements is correct?",
+  );
+  assert.equal(
+    questions[0].options[0],
+    "First part of the first option continued on the next line",
+  );
 });
 
 test("ignores numbered text that does not contain MCQ options", () => {
