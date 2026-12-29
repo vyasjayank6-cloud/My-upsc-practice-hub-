@@ -84,9 +84,12 @@ function renderEditor() {
     select.innerHTML =
       '<option value="">Choose correct answer</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';
     select.value = question.correct;
-    select.addEventListener("change", () => {
+    const saveCorrectAnswer = () => {
       question.correct = select.value;
-    });
+    };
+    select.addEventListener("input", saveCorrectAnswer);
+    select.addEventListener("change", saveCorrectAnswer);
+    select.addEventListener("blur", saveCorrectAnswer);
     answerLabel.append(select);
     card.append(answerLabel);
     host.append(card);
@@ -346,6 +349,13 @@ $("extract").addEventListener("click", async () => {
 });
 
 $("begin").addEventListener("click", () => {
+  // Read the visible mobile select values immediately before validation.
+  // This prevents a recently changed dropdown from being missed by a delayed
+  // change/blur event on mobile browsers.
+  $("editor").querySelectorAll(".q").forEach((card, index) => {
+    const select = card.querySelector("select");
+    if (questions[index] && select) questions[index].correct = select.value;
+  });
   const duration = Number($("duration").value);
   const invalidQuestions = questions
     .map((question, index) => ({
