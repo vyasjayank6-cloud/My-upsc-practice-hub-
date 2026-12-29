@@ -97,19 +97,27 @@ function renderQuestion() {
   const question = questions[currentIndex];
   const host = $("question-area");
   host.replaceChildren();
-  const heading = document.createElement("strong");
+
+  const card = document.createElement("article");
+  card.className = "exam-question-card";
+
+  const heading = document.createElement("div");
+  heading.className = "exam-question-heading";
   heading.textContent =
     "Question " + (currentIndex + 1) + " of " + questions.length;
-  host.append(heading);
+  card.append(heading);
+
   const stem = document.createElement("p");
+  stem.className = "exam-question-stem";
   stem.textContent = question.question;
-  stem.style.color = "#172033";
-  host.append(stem);
+  card.append(stem);
+
   question.options.forEach((optionText, optionIndex) => {
     const letter = ["A", "B", "C", "D"][optionIndex];
     const label = document.createElement("label");
     label.className = "option";
     if (responses[currentIndex] === letter) label.classList.add("selected");
+
     const radio = document.createElement("input");
     radio.type = "radio";
     radio.name = "current-answer";
@@ -117,20 +125,29 @@ function renderQuestion() {
     radio.checked = responses[currentIndex] === letter;
     radio.addEventListener("change", () => {
       responses[currentIndex] = letter;
+      card.querySelectorAll(".option").forEach((option) => {
+        option.classList.remove("selected");
+      });
       label.classList.add("selected");
       renderProgress();
       renderPalette();
     });
+
     const bubble = document.createElement("span");
     bubble.className = "bubble";
     bubble.textContent = letter;
+
     const text = document.createElement("span");
     text.textContent = optionText;
     label.append(radio, bubble, text);
-    host.append(label);
+    card.append(label);
   });
+
+  host.append(card);
   $("previous").disabled = currentIndex === 0;
   $("next").disabled = currentIndex === questions.length - 1;
+  $("next").textContent =
+    currentIndex === questions.length - 1 ? "Last Question" : "Save and Next";
   $("mark-review").textContent = markedForReview.has(currentIndex)
     ? "Remove review mark"
     : "Mark for review";

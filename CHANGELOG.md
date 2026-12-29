@@ -1,3 +1,10 @@
+## UPSC EDGE — Vision-style clickable OMR question layout
+
+- Reworked the exam question display into a bordered card with a distinct question header, readable question stem, and full-width A–D option rows.
+- Made each complete option row clickable, so users can select an answer by tapping anywhere on the option rather than targeting a small radio control.
+- Added strong selected-row highlighting and a filled blue answer bubble; unselected bubbles remain dark and circular.
+- Added a sticky mobile-friendly navigation strip and renamed the forward action to "Save and Next". Answers continue to save automatically per question when selected.
+
 ## UPSC EDGE — Show OMR bubbles during question review
 
 - Fixed the review screen so each editable A–D option has a visible circular letter bubble, matching the exam screen.
