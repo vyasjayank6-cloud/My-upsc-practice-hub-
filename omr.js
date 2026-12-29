@@ -347,20 +347,39 @@ $("extract").addEventListener("click", async () => {
 
 $("begin").addEventListener("click", () => {
   const duration = Number($("duration").value);
-  if (
-    !questions.length ||
-    questions.some(
-      (question) =>
+  const invalidQuestions = questions
+    .map((question, index) => ({
+      number: index + 1,
+      invalid:
         !question.question.trim() ||
         question.options.length !== 4 ||
         question.options.some((option) => !option.trim()) ||
-        !question.correct,
-    )
-  ) {
-    $("review-status").textContent =
-      "Check every question, all four options and its correct answer before starting.";
+        !["A", "B", "C", "D"].includes(question.correct),
+    }))
+    .filter((item) => item.invalid)
+    .map((item) => item.number);
+
+  if (!questions.length || invalidQuestions.length) {
+    const preview = invalidQuestions.slice(0, 12).join(", ");
+    const remaining =
+      invalidQuestions.length > 12
+        ? " and " + (invalidQuestions.length - 12) + " more"
+        : "";
+    $("review-status").textContent = !questions.length
+      ? "No questions were detected. Upload a question PDF and extract it first."
+      : "Cannot start yet. Check question(s) " +
+        preview +
+        remaining +
+        ": each needs question text, four options and a correct answer (A–D).";
+    const firstInvalid = invalidQuestions[0];
+    if (firstInvalid) {
+      const card = $("editor").querySelectorAll(".q")[firstInvalid - 1];
+      card?.scrollIntoView({ behavior: "smooth", block: "center" });
+      card?.querySelector("select")?.focus({ preventScroll: true });
+    }
     return;
   }
+  $("review-status").textContent = "";
   if (!Number.isInteger(duration) || duration < 1 || duration > 600) {
     $("review-status").textContent =
       "Enter a test duration between 1 and 600 minutes.";
