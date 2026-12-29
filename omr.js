@@ -354,7 +354,9 @@ $("begin").addEventListener("click", () => {
   // change/blur event on mobile browsers.
   $("editor").querySelectorAll(".q").forEach((card, index) => {
     const select = card.querySelector("select");
-    if (questions[index] && select) questions[index].correct = select.value;
+    if (questions[index] && select) {
+      questions[index].correct = select.value;
+    }
   });
   const duration = Number($("duration").value);
   const invalidQuestions = questions
@@ -385,7 +387,9 @@ $("begin").addEventListener("click", () => {
     if (firstInvalid) {
       const card = $("editor").querySelectorAll(".q")[firstInvalid - 1];
       card?.scrollIntoView({ behavior: "smooth", block: "center" });
-      card?.querySelector("select")?.focus({ preventScroll: true });
+      card?.querySelector("select")?.focus({
+        preventScroll: true,
+      });
     }
     return;
   }
