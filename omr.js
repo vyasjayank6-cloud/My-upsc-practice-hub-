@@ -8,6 +8,7 @@ let currentIndex = 0;
 let remainingSeconds = 0;
 let timerHandle = null;
 let submitted = false;
+let solutionMatched = false;
 
 async function readPdf(file) {
   const pdfjs =
@@ -78,17 +79,6 @@ function renderEditor() {
       row.append(bubble, field);
       card.append(row);
     });
-    const answerLabel = document.createElement("label");
-    answerLabel.textContent = "Correct answer";
-    const select = document.createElement("select");
-    select.innerHTML =
-      '<option value="">Choose correct answer</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';
-    select.value = question.correct;
-    select.addEventListener("change", () => {
-      question.correct = select.value;
-    });
-    answerLabel.append(select);
-    card.append(answerLabel);
     host.append(card);
   });
 }
@@ -263,11 +253,12 @@ function submitTest(timeExpired = false) {
 $("extract-key").addEventListener("click", async () => {
   const file = $("solution-pdf").files[0];
   if (!file) {
-    $("solution-status").textContent = "Choose a solution PDF first.";
+    $("solution-status").textContent = "Choose your solution PDF first.";
     return;
   }
   $("extract-key").disabled = true;
-  $("solution-status").textContent = "Reading the solution PDF…";
+  $("solution-status").textContent = "Matching solution answers to questions…";
+  solutionMatched = false;
   try {
     const solutionText = await readPdf(file);
     if (!solutionText.trim()) {
@@ -276,27 +267,41 @@ $("extract-key").addEventListener("click", async () => {
     const answerKey = parseAnswerKeyText(solutionText);
     if (!answerKey.size) {
       throw new Error(
-        "No supported numbered answers were detected. Enter the answer key manually.",
+        "No numbered A–D answers were detected. The solution PDF needs a recognisable answer key.",
       );
     }
     let matched = 0;
-    questions.forEach((question) => {
-      const answer = answerKey.get(Number(question.number));
+    const missing = [];
+    questions.forEach((question, index) => {
+      const answer = answerKey.get(Number(question.number ?? index + 1));
       if (answer) {
         question.correct = answer;
         matched += 1;
+      } else {
+        question.correct = "";
+        missing.push(index + 1);
       }
     });
-    renderEditor();
-    const missing = questions.length - matched;
+    if (missing.length) {
+      $("solution-status").textContent =
+        matched +
+        " of " +
+        questions.length +
+        " answers matched. Missing question numbers: " +
+        missing.slice(0, 20).join(", ") +
+        (missing.length > 20 ? " and more" : "") +
+        ". Check that the solution PDF contains a numbered A–D answer key.";
+      return;
+    }
+    solutionMatched = true;
     $("solution-status").textContent =
+      "All " +
       matched +
-      " answer(s) matched to your questions. " +
-      missing +
-      " question(s) still need a manually entered answer. Verify every detected answer before starting.";
+      " answers matched. Your test is ready — tap Start full-length test.";
+    $("begin").disabled = false;
   } catch (error) {
     $("solution-status").textContent =
-      error.message || "Could not read the solution PDF.";
+      error.message || "Could not match the solution PDF.";
   } finally {
     $("extract-key").disabled = false;
   }
@@ -317,6 +322,8 @@ $("extract").addEventListener("click", async () => {
         "No selectable text was found. This may be a scanned PDF.",
       );
     questions = parseMcqText(extractedText);
+    solutionMatched = false;
+    $("begin").disabled = false;
     if (!questions.length)
       throw new Error(
         "No numbered MCQs with A–D options were detected. This PDF layout may need a different parser.",
@@ -347,18 +354,32 @@ $("extract").addEventListener("click", async () => {
 
 $("begin").addEventListener("click", () => {
   const duration = Number($("duration").value);
-  if (
-    !questions.length ||
-    questions.some(
-      (question) =>
+  if (!questions.length) {
+    $("review-status").textContent =
+      "Upload and extract a question PDF before starting.";
+    return;
+  }
+  if (!solutionMatched) {
+    $("review-status").textContent =
+      "Upload the solution PDF and match its answer key before starting.";
+    return;
+  }
+  const invalidQuestions = questions
+    .map((question, index) => ({
+      number: index + 1,
+      invalid:
         !question.question.trim() ||
         question.options.length !== 4 ||
         question.options.some((option) => !option.trim()) ||
-        !question.correct,
-    )
-  ) {
+        !["A", "B", "C", "D"].includes(question.correct),
+    }))
+    .filter((item) => item.invalid)
+    .map((item) => item.number);
+  if (invalidQuestions.length) {
     $("review-status").textContent =
-      "Check every question, all four options and its correct answer before starting.";
+      "The solution key did not provide a valid answer for question(s): " +
+      invalidQuestions.slice(0, 20).join(", ") +
+      ". Check the solution PDF numbering and answer format.";
     return;
   }
   if (!Number.isInteger(duration) || duration < 1 || duration > 600) {
@@ -366,6 +387,7 @@ $("begin").addEventListener("click", () => {
       "Enter a test duration between 1 and 600 minutes.";
     return;
   }
+  $("review-status").textContent = "";
   responses = questions.map(() => "");
   markedForReview = new Set();
   currentIndex = 0;

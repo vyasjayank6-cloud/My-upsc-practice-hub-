@@ -329,20 +329,19 @@
         <p class="status" id="extract-status" role="status"></p>
       </section>
       <section class="panel hidden" id="review">
-        <h2>2. Review extracted questions and answer key</h2>
+        <h2>2. Add solution PDF and start your test</h2>
         <p>
-          Check all extracted questions and options. You can upload a solution
-          PDF to fill the answer key automatically when its answers use a
-          supported numbered format. Always verify the detected answers.
+          Upload the solution PDF. UPSC EDGE will match its numbered answers
+          with the extracted questions. You do not need to select correct
+          answers one by one.
         </p>
         <label for="solution-pdf">Solution / answer-key PDF (optional)</label>
         <input id="solution-pdf" type="file" accept="application/pdf,.pdf" />
         <div class="actions">
-          <button id="extract-key">Read solution PDF answer key</button>
+          <button class="primary" id="extract-key">Match solution PDF and prepare test</button>
         </div>
         <p class="status" id="solution-status" role="status"></p>
         <p id="review-count"></p>
-        <div id="editor"></div>
         <div class="actions">
           <button class="primary" id="begin">Start full-length test</button>
         </div>
