@@ -352,12 +352,14 @@ $("begin").addEventListener("click", () => {
   // Read the visible mobile select values immediately before validation.
   // This prevents a recently changed dropdown from being missed by a delayed
   // change/blur event on mobile browsers.
-  $("editor").querySelectorAll(".q").forEach((card, index) => {
-    const select = card.querySelector("select");
-    if (questions[index] && select) {
-      questions[index].correct = select.value;
-    }
-  });
+  $("editor")
+    .querySelectorAll(".q")
+    .forEach((card, index) => {
+      const select = card.querySelector("select");
+      if (questions[index] && select) {
+        questions[index].correct = select.value;
+      }
+    });
   const duration = Number($("duration").value);
   const invalidQuestions = questions
     .map((question, index) => ({
